@@ -1,0 +1,2 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"note": "e2e test outline, not a real lake"},
+ "geometry": {"type": "Polygon", "coordinates": [[[77.6600, 12.9300], [77.6618, 12.9300], [77.6618, 12.9318], [77.6600, 12.9318], [77.6600, 12.9300]]]}}]}

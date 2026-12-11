@@ -1,0 +1,132 @@
+# Progress
+
+## 2026-12-11: Discovery
+Done: extracted v2 zip (v1 inside is identical), inspected both SQLite DBs read-only, CSV/JSON results,
+npz rasters, GeoJSON, code layout, docs, reference image and video (1 fps contact sheets), MCP list, local toolchain.
+Created: docs/ASSET_INVENTORY.md, PROJECT_MEMORY.md, OPEN_QUESTIONS.md, PROGRESS.md, CLAUDE.md.
+Not done: unit tests not run; PROJECT_REPORT/VIVA_QA/PRESENTATION_GUIDE read by headings only;
+external research not yet verified with sources (context7 and web research pending).
+Next: owner answers questions → Phase 1 foundation.
+
+## 2026-12-11: Owner answered Q1–Q8
+Recorded in DECISIONS.md (D1–D8). Owner chose full accounts + uploads and full 11-page scope.
+Presentation in 1–2 weeks → DEVELOPMENT_PLAN.md written. Waiting for approval to start Phase 1.
+
+## 2026-12-11: Phase 1 Foundation
+Done: layout (backend/, frontend/, pipeline/, data/, scripts/), git init (no commits), .gitignore,
+Python 3.12 venv, FastAPI skeleton with /api/health + 1 passing test, Vite React TS app with 3D libs,
+API proxy, scripts/start.ps1, README. Verified in browser: page loads, API reachable, zero console errors.
+Not tested: scripts/start.ps1 itself (servers were started via the preview tool instead).
+Running: v2 scene download (data/big, log in data/fetch_log.txt).
+Next: Phase 2 data export.
+
+## 2026-12-11: Phase 2 Data
+Done: re-downloaded the 18 v2 scenes + WorldCover 2020/2021 (1.50 GB read instead of 20.1 GB, same scenes as
+the supplied run). U-Net inference on the RTX 5050 (safe loading, weights_only=True). Exported web imagery
+(data/web, ~46 MB), built data/app.db (16 lakes, 24 scenes, 333 observations, 186 yearly rows, 12 alerts, 4 facts).
+Verified by pipeline/verify_data.py against the supplied CSVs: v1 rows and alerts exact; v2 scene rows max diff
+0.04 ha, yearly max diff 0.03 ha, v2 alerts exact. 5 pipeline tests pass.
+
+## 2026-12-11: Phase 3 Backend (read-only)
+Done: FastAPI routers for lakes, alerts, overview/facts/city; /media static files; GET-only CORS.
+Overview headline counts use U-Net (v2) alerts only (7); v1 rules alerts (5) are reported separately so the
+same events are not counted twice. 10 API tests pass (fixture DB of labelled test-only lakes).
+
+## 2026-12-11: Phase 5 3D frontend (first pass)
+Done: NASA Blue Marble / Black Marble globe with day–night shader and atmosphere, Sentinel-2 model on its real
+orbit, 14 s flight from 26,000 km to the 10 m city map placed at its true location, pushbroom scan reveal of the
+U-Net class map, lake outlines, year bar, Overview page, real loading progress, WebGL fallback.
+Fixed during browser check: custom shaders lacked logarithmic-depth chunks (city map hidden); sun moved so India
+is lit; globe dims near the ground; flight now waits for the globe textures.
+Verified in the browser at 1440×900: loader → globe → city map → dashboard, no console errors. Mobile layout works.
+Not verified: FPS (the preview pane throttles animation, so numbers there are meaningless; measure on the laptop).
+Known issue: on narrow portrait screens the camera is too close to the map; fix with aspect-aware framing in Phase 6.
+Not done: Natural Earth India outline (only a 13 MB file is available; owner to decide). Not committed.
+Next: Phase 6 lake fly-to, Lake Explorer, overlays, keyboard year slider.
+
+## 2026-12-11: Phase 6 Lake fly-to and Lake explorer
+Done:
+- 3D map page: lake list with alert counts; click a lake on the map or in the list. Picking tests the click
+  point against the real OSM outline (holes handled), so clicking anywhere on the water works.
+- Camera flies city → lake → city (distance in log space, orbit paused while flying). Views are framed in the
+  screen area not covered by panels (desktop: between rail and panel; phones: strip below the panel), with the
+  projection centre shifted there. This also fixes the "too close on portrait screens" issue from Phase 5.
+- Fixed: opening the app with the intro already seen left the map invisible (fade never ran). This was the
+  black-canvas report from the first browser check.
+- Lake explorer: lake picker, U-Net/Rules toggle (Rules only where v1 has data), stats for the chosen year,
+  scene dates, photo/classes slider with the OSM outline (class PNGs coloured in the browser from CSS tokens),
+  stacked land-cover chart per year (click a bar to change year; hidden table for screen readers), alerts with
+  evidence and "needs a ground check" wording.
+- Year bar is a radio group: one tab stop, arrow keys / Home / End. Selected lake is kept in the URL (?lake=).
+- Tests: frontend picking/geometry 6 (node:test), backend 10, pipeline 5, all pass. `npm run build` passes
+  (warning: 672 kB three.js chunk, lazy-loaded; fine offline).
+Verified in the browser: 1440×900 and 375×812, no console errors; list pick, map click (Agara), Bellandur fly-to,
+outline alignment with imagery, keyboard year change updates stats, image and map.
+Not verified: frame rate (pane throttles animation), real touch gestures (emulation sends mouse events).
+Not committed.
+Next: Phase 7 remaining pages (Alerts, Satellite images, Historical change, Water & vegetation, Time-lapse, Data & sources).
+
+## Phase 7: remaining pages + UI/UX/accessibility layer (2026-12-11)
+- API: GET /api/scenes (scenes with lake counts, cloud, city image links), /api/yearly (all lakes, one year),
+  /api/verification (reproduction check). 3 new tests.
+- Pages: Alerts (method/confidence filters, evidence, "show on map"), Satellite images (v2 study-area and v1
+  lake-window scenes), Historical change (two years side by side, class hectares and change), Water & vegetation
+  (per-lake shares for a year), Time-lapse (Play/Pause, speed, never autoplays), Data & sources (sources, test
+  metrics from metrics.json, verification, limits). All 9 data pages are live; Reports/Admin wait for Milestone B.
+- Season wording corrected: scenes are searched January–April but every image used is from January–March.
+- Owner's UI/UX supplement applied: see `docs/UI_UX_ACCESSIBILITY_AND_MOTION_SPEC.md` (skip link, h1, Reduce
+  motion switch, Zoom/Re-centre buttons, "View larger" dialog with focus trap, loading/error text, control states,
+  transform/opacity-only motion, focusable scrollable tables).
+- Fixed: deep links to /lakes etc. redirected to Overview while data loaded; hidden chart table widened the panel
+  at 320 px; two buttons whose spoken name differed from their text.
+- Tests: browser 52 (Playwright + axe: layout at 320/768/1440 on 9 pages, WCAG A/AA on 9 pages × 2 sizes,
+  keyboard, motion), frontend unit 6, backend 13, pipeline 5, all pass. Build passes (same 3D chunk warning).
+Verified in the browser: Lake explorer, dialog, Sources figures at 1440×900; Time-lapse at 375×812; no console errors.
+Not verified: screen readers (NVDA/Narrator), real touch, frame rate, text contrast over the moving map.
+Note: port 8000 on this laptop is used by another app, so the preview used :8010/:5174 (`lakes-api-8010`,
+`lakes-web-5174` in .claude/launch.json; original backed up as launch.json.bak).
+Not committed.
+
+## Review of Phase 7 before Milestone B (2026-12-11)
+Full report: `docs/REVIEW_PHASE7.md`. Fixed:
+- `start.ps1` assumed port 8000, which another app on this laptop uses (it now takes -ApiPort/-WebPort and stops
+  if a port is busy);
+- button radio groups had no arrow keys;
+- misleading green/red change colours;
+- "[object Object]" error text;
+- colour transitions;
+- first download 692 → 308 kB (lazy loader);
+- wording;
+- API spec missing 3 endpoints.
+
+Browser tests 90, all passing. Waiting for the owner's decision: FastAPI serving the built frontend for the demo
+(planned in ARCHITECTURE.md, not yet done). Milestone B not started. Not committed.
+
+## Milestone B (2026-12-11)
+Done, nothing committed:
+- Built frontend served by FastAPI; `scripts/demo.ps1` (one port).
+- Accounts: register/sign in/out, roles viewer < analyst < admin, Admin page (roles, disable, audit log).
+  First admin: `python -m app.manage create-user <name> --role admin` (in `backend/`).
+- Alert review: analysts confirm / dismiss / reopen with a note and optional evidence; counts and filters follow.
+- Reports page: lake PDF, city PDF, yearly CSV (both methods), alerts CSV with reviews, lake outlines GeoJSON.
+- Uploads (on Admin & settings): validated GeoJSON outlines, user-supplied, dashed pink on the 3D map.
+- Ground truth page (`/trace`): paint / erase / fill shape, undo; accuracy (IoU, precision, recall, F1) for
+  U-Net and rules from saved traces. **No traces yet, so no accuracy figures yet**: the owner traces 10–15.
+- New dependencies: argon2-cffi, python-multipart (backend).
+
+Tests: backend 40, frontend unit 9, browser 97 (dev) and 97 (production build), all passing.
+Not done: GBM scoring (needs the owner's decision), GeoTIFF/NPZ uploads (cut), map/rain add-on (questions open).
+
+## Add-on A1: geographic intro (2026-12-11)
+India state boundaries, the Karnataka highlight and the Bengaluru boundary in the opening flight, which now
+lands on a lake. Also added: Replay intro, and a static fallback if the 3D view crashes. Fixed: the built app
+could stay stale after a rebuild (cache headers). Downloads, approved by the owner: Natural Earth (2 zips, deleted
+after the build) and the OSM Bengaluru boundary. Next: A2 (MapLibre grounded map).
+
+## Add-on A2: offline street map (2026-12-11)
+MapLibre street map after the intro, with the satellite image, class colours, lakes, uploads, India's official
+boundaries and 3D buildings, all offline. Seamless hand-off from the globe. Plate retired (archived).
+Also fixed: the loading screen got stuck when a page opened straight on the map. Next: B1 rain advisories.
+A2 checks (2026-12-11): fixed the health test hang (D41) and a real bug it had hidden: the map downloaded
+the latest satellite image twice on every open. Browser suite 99/99 in dev and 99/99 on the production build;
+unit tests 9/9; type check clean.

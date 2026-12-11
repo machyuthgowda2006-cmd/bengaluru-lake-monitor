@@ -1,0 +1,41 @@
+import { expect, type Page } from '@playwright/test'
+
+export const ROUTES = ['/overview', '/map', '/lakes', '/alerts', '/satellite', '/change', '/cover', '/timelapse', '/sources']
+export const WIDTHS = [
+  { name: 'phone', width: 320, height: 720 },
+  { name: 'tablet', width: 768, height: 1024 },
+  { name: 'desktop', width: 1440, height: 900 },
+  // a 1440×900 window at 200 % browser zoom has a 720×450 CSS viewport
+  { name: 'zoom 200%', width: 720, height: 450 },
+  { name: 'wide', width: 1920, height: 1080 },
+]
+
+/** Open a page as a returning visitor (intro already seen) with Bellandur selected, once loading is done. */
+export async function open(page: Page, route: string, query = '?lake=bellandur') {
+  await page.addInitScript(() => sessionStorage.setItem('introSeen', '1'))
+  await page.goto(route + query)
+  await page.locator('.loader').waitFor({ state: 'detached', timeout: 45_000 }).catch(() => {})
+  await page.locator('.stage .panel').first().waitFor()
+  await expect(page, 'deep link must not redirect').toHaveURL(new RegExp(`${route}(\\?|$)`))
+  await page.locator('.stage .panel[aria-label="Loading"]').waitFor({ state: 'detached' }).catch(() => {})
+  await page.locator('.loading').first().waitFor({ state: 'detached' }).catch(() => {})
+}
+
+/**
+ * Start counting the page's requests; `settled()` resolves once none has been in flight for `quietMs`.
+ * Used instead of `networkidle`: Chromium never reports MapLibre's module worker script as finished
+ * (it runs fine), so `networkidle` could wait forever. That one script is the only request skipped.
+ */
+export function trackNetwork(page: Page, quietMs = 500) {
+  const inFlight = new Set<object>()
+  let last = Date.now()
+  const isMapWorker = (url: string) => /\/maplibre-gl-worker[^/]*\.mjs/.test(new URL(url).pathname)
+  page.on('request', (r) => { if (!isMapWorker(r.url())) { inFlight.add(r); last = Date.now() } })
+  const end = (r: object) => { if (inFlight.delete(r)) last = Date.now() }
+  page.on('requestfinished', end)
+  page.on('requestfailed', end)
+  return {
+    settled: () => expect.poll(() => inFlight.size === 0 && Date.now() - last >= quietMs,
+      { message: 'network never went quiet', timeout: 30_000, intervals: [100] }).toBe(true),
+  }
+}

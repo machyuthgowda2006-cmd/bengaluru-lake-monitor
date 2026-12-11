@@ -1,0 +1,97 @@
+# Decisions
+
+## 2026-12-11: Owner's answers to discovery questions
+| # | Decision | Notes |
+|---|---|---|
+| D1 | v2 U-Net results are the headline; v1 rules shown as a comparison layer | Every number tagged with its method. |
+| D2 | Re-download v2 city scenes (free, ~860 MB) | Keep only per-lake windows + class maps for 16 lakes. |
+| D3 | React + TypeScript (Vite) + React Three Fiber + GSAP front end; FastAPI + SQLite backend | Schema stays PostGIS-compatible. |
+| D4 | Demo runs offline on the owner's laptop | Base map = real Sentinel-2 overview; no tile server. Hosting optional later. |
+| D5 | **Full user accounts + uploads** (owner chose this over the single-admin default) | Needs: hashed passwords (argon2), roles (admin / analyst / viewer), session or JWT auth, CSRF-safe forms, upload allow-list (GeoJSON outlines, GeoTIFF/NPZ scenes), size limits, validation, no execution of uploaded content, audit log. Uploaded data is tagged "user-supplied" and kept apart from the verified dataset. |
+| D6 | Owner will hand-trace 10–15 lake images | In-app tracing page; then true IoU / precision / recall / F1 for rules, GBM, U-Net; Random Forest only if fairly evaluated. |
+| D7 | Reports: backend-generated PDF (per lake + city) + CSV + GeoJSON | Values come from the DB only. |
+| D8 | Full scope, all 11 pages, premium 3D, no unnecessary quality cuts | Laptop: HP OMEN 15, Ryzen 7 260, RTX 5050 8 GB, 24 GB DDR5, 1 TB SSD. GPU can also train/run U-Net locally (needs a PyTorch build with CUDA 12.8+ for RTX 50-series). Keep a lite mode for other machines. |
+
+D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/C (DEVELOPMENT_PLAN.md); each ends demo-ready.
+
+## 2026-12-11: Phase 1
+- D10: Python **3.12** venv via uv (3.14 lacks wheels for rasterio/torch). One `.venv` at the root for backend + pipeline.
+- D11: Versions installed: FastAPI 0.167, rasterio 1.5.2, Vite 8.4, React 19.3, three 0.187, @react-three/fiber 9.8, drei 10.7, gsap 3.15, react-router-dom 7.18. Context7 is not authorised in this session, so library docs will be checked on the official sites when APIs are used.
+- D12: Fetch scripts copied from `_source/lake-watch/real_data/` to `pipeline/` unchanged; they write to `data/big/`.
+
+## 2026-12-11: Phases 2–5
+- D13: Globe textures are NASA Blue Marble (Feb 2004, 4096×2048) and Black Marble 2016, self-hosted in
+  frontend/public/earth/ for offline demos (sources in SOURCES.md). Public domain, credited.
+- D14: Natural Earth India (India point-of-view) outline deferred: the only reachable file is 13 MB, larger than
+  first stated. Waiting on the owner.
+- D15: U-Net inference for the export runs on the GPU (cu128); probabilities are rounded through float16 as the
+  original run did, which is why results match the supplied CSVs.
+- D16: Headline alert counts use U-Net (v2) only; v1 rules alerts are shown as a separate comparison figure.
+- D17: Custom ShaderMaterials include three.js `common` + `logdepthbuf` chunks because the canvas uses a
+  logarithmic depth buffer (needed for the 26,000 km → 34 km flight).
+
+## 2026-12-11: Phase 6
+- D18: Selected lake is a URL query parameter (?lake=), not app state, so it survives navigation and reloads and
+  a view can be shared as a link.
+- D19: Lake picking converts the click to UTM and runs point-in-polygon on the OSM outline, instead of raycasting
+  the thin outline lines (hard to hit) or adding invisible meshes.
+- D20: Views fit the free screen area and shift the projection centre with camera.setViewOffset, so panels never
+  hide the selected lake; on phones the page panel is capped at 40vh to leave a map strip.
+- D21: Frontend unit tests use Node's built-in test runner (node:test, Node 24 strips TS types) to avoid adding
+  Vitest. Files imported by tests use explicit `.ts` import paths.
+- D22: Browser tests use Playwright with @axe-core/playwright (dev dependencies only), run against the Edge already
+  installed (channel msedge, no browser download), on their own ports (:8010 API, :5174 web). Chosen because
+  the supplement requires automated accessibility and layout checks, which node:test cannot do.
+- D23: Large views use the native <dialog> with showModal (inert background, Esc, focus return built in) plus
+  explicit Tab cycling, instead of a modal library.
+- D24: Reduced motion follows the OS setting unless the in-app switch overrides it (stored in localStorage);
+  map actions that need a mouse have button equivalents through a small event channel (lib/mapCommands.ts).
+- D25: Routes for data pages always exist and show a loading panel until the year list arrives, so deep links
+  never redirect.
+- D26: People's data (accounts, sessions, audit, alert reviews, uploads, traces) lives in `data/state.db`, apart
+  from `data/app.db`, because `pipeline/build_db.py` deletes and rebuilds app.db. The API attaches state.db
+  read-only as `st` on the data connection so alert status and counts include reviews in one SQL query.
+- D27: Sessions: random token (`secrets.token_urlsafe(32)`), only its SHA-256 stored; HttpOnly SameSite=Strict
+  cookie, 8 h; argon2id passwords (argon2-cffi); every change needs the header `X-Requested-With: lakes-app`
+  (CSRF: a cross-site form cannot set it). `secure=False` because the demo is http on localhost.
+- D28: Alert reviews are keyed by (lake_id, year, method, kind), not alert_id, which a rebuild renumbers.
+- D29: Reports use matplotlib PdfPages (already installed) instead of a new PDF library. CSV cells that begin
+  with = + - @ are prefixed with ' so spreadsheets do not run them as formulas.
+- D30: FastAPI serves `frontend/dist` (one address for the demo, `scripts/demo.ps1`); `/api/*` 404s stay JSON
+  and paths outside dist are refused.
+- D31: Uploads accept GeoJSON outlines only (one Polygon/MultiPolygon, ≤1 MB, inside the study area, ≤1,000 ha,
+  valid geometry), parsed as JSON and stored in state.db, never as files. GeoTIFF/NPZ scene uploads were cut
+  (the plan's first item to cut): they would need a raster reader on untrusted files.
+- D32: Ground truth scores water vs not-water on the 10 m grid of each lake window. Rules are the v1 rules applied
+  to the same v2 scene (`pipeline/export_rules_masks.py`), so both methods are judged on identical pixels.
+  Totals pool pixels across traces. The models' answers are hidden while tracing. GBM is not scored: its only
+  copy is a pickle (`gbm.joblib`), which project rules forbid loading.
+- D33: Intro boundaries (A1) come from Natural Earth's India point-of-view edition plus its state layer. The
+  parts of India's official outline that the state layer leaves out are assigned to Jammu and Kashmir and
+  Ladakh as on India's official map. The Bengaluru boundary is OSM relation 7902476. All of it is built
+  offline into one 215 KB file by `pipeline/build_boundaries.py`, with a small built-in shapefile reader
+  (`pipeline/shapefile_lite.py`) instead of a GIS dependency.
+- D34: Boundaries are drawn on the R3F globe as screen-space-width lines (drei Line, one draw call per layer)
+  and fade by camera altitude (`three/altitudeFade.ts`), so the same layers serve both the flight and Replay.
+  A flight that plays to the end lands on the linked lake, else Bellandur; Skip does not choose a lake.
+- D35: The built app page is sent with `Cache-Control: no-cache`; content-hashed `assets/` files are sent as
+  immutable. Without this, a browser kept showing the old app after a rebuild (found while testing A1).
+- D36: After the opening flight, the map is a MapLibre GL 6.22 street map (A2), replacing the flat R3F
+  plate (`CityMap.tsx`, archived in `archive/a2-retired-2026-12-11/`; approved by the owner). The globe
+  remains for the flight only. Over the flight's last 20 % the street map copies the 3D camera every frame
+  (`lib/mapView.ts` converts distance to zoom for the same ground scale) and fades in, so there is no jump.
+- D37: Offline basemap: a 45.9 MB extract of the Protomaps OSM build of 2026-12-11 (India z0–6, Karnataka
+  z7–10, Bengaluru city box z11–15), cut by `frontend/scripts/extract-basemap.ts` with the `pmtiles` library
+  and a small in-repo PMTiles v3 writer (`scripts/pmtilesWriter.ts`, tested against the official reader).
+  No Go binary was run. Glyphs (OFL) and icons (MIT-derived) are bundled. No runtime network request.
+- D38: OpenStreetMap's own country borders are hidden on the map; India's borders and states come from the
+  Natural Earth India-edition file used in A1, so the map follows India's official outline.
+- D39: The year's Sentinel-2 image and the U-Net class colours are image layers placed by their exact UTM
+  corners (`lib/utm.ts`, matched to pyproj to 1e-7°), above road lines and under labels and lake outlines.
+  The class PNG is coloured in the browser; clouds and gaps stay transparent.
+- D40: The map canvas is hidden from assistive tech and not focusable; the lake list and the Zoom / Re-centre
+  buttons stay the accessible controls. The OSM credit sits in the legend so it is always visible.
+- D41: The offline health test no longer uses Playwright's `networkidle`. Chromium never reports MapLibre's
+  module worker script as finished, so `networkidle` could hang. `trackNetwork` in `e2e/helpers.ts` waits for
+  500 ms with no request in flight, skipping only that worker script. Map tile reads that MapLibre cancels
+  when the camera moves are accepted; every other failed request still fails the test.

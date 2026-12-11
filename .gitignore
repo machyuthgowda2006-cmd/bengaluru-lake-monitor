@@ -1,0 +1,22 @@
+# Supplied originals (read-only copy, 140 MB) and generated data
+_source/
+data/*
+!data/README.md
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+# Node
+node_modules/
+frontend/dist/
+# Secrets and local state
+.env
+*.db
+uploads/
+pipeline/inputs/models/
+
+# Playwright output
+frontend/test-results/
+frontend/playwright-report/
+frontend/.e2e/
