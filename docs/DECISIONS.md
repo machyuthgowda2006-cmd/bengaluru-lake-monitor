@@ -102,3 +102,8 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   is computed: the project has no current lake levels or drainage data, so a per-lake flood claim would be invented.
   Official warnings are never generated, only linked (IMD Bengaluru, KSNDMC, KSDMA).
 - D44: Rain is its own page (`/rain`), separate from the satellite Alerts, so forecasts and observed changes never mix.
+- D45: B2 SMS is demo only. Contacts accept only `+91 00000 0000N` (an Indian mobile never starts with 0), enforced
+  by the API and a database CHECK. There is no SMS provider; `SmsProvider` is an empty interface, and connecting a
+  real one needs the owner's approval (cost, real people). Delivery is simulated from message age, not stored.
+- D46: The panel column ends above the map legend (its height measured with a ResizeObserver into `--legend-h`), and
+  a panel taller than that scrolls. Before this the legend could cover and block a panel's last controls.

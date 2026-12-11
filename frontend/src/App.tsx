@@ -10,6 +10,7 @@ import { CoverPage } from './components/pages/CoverPage'
 import { SatellitePage } from './components/pages/SatellitePage'
 import { SourcesPage } from './components/pages/SourcesPage'
 import { RainPage } from './components/pages/RainPage'
+import { SmsPage } from './components/pages/SmsPage'
 import { AdminPage } from './components/pages/AdminPage'
 import { ReportsPage } from './components/pages/ReportsPage'
 import { SignInPage } from './components/pages/SignInPage'
@@ -46,6 +47,8 @@ function hasWebGL() {
 export default function App() {
   const { reduced: reducedMotion, setReduced } = useMotionPreference()
   const [webgl] = useState(hasWebGL)
+  const appRef = useRef<HTMLDivElement>(null)
+  const legendRef = useRef<HTMLDivElement>(null)
   const [mapFailed, setMapFailed] = useState(false)
   const [stage, setStage] = useState<Stage>(() => (sessionStorage.getItem('introSeen') ? 'explore' : 'intro'))
   const [progress, setProgress] = useState(0)
@@ -106,8 +109,21 @@ export default function App() {
     />
   )
 
+  // The panels end above the map legend, whatever its height (it wraps on narrow screens), so it never
+  // covers the bottom of a panel.
+  useEffect(() => {
+    const legend = legendRef.current
+    const app = appRef.current
+    if (!legend || !app) return
+    const fit = () => app.style.setProperty('--legend-h', `${Math.ceil(legend.getBoundingClientRect().height)}px`)
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(legend)
+    return () => ro.disconnect()
+  }, [])
+
   return (
-    <div className={`app ${showIntro ? 'app--intro' : ''}`}>
+    <div ref={appRef} className={`app ${showIntro ? 'app--intro' : ''}`}>
       {showIntro && (
         <SceneBoundary fallback={staticMap}>
           <Suspense fallback={null}>
@@ -156,6 +172,7 @@ export default function App() {
           <Route path="/lakes" element={ready(() => <LakePage lakes={lakes.data ?? []} years={yearList} year={year as number} onYear={setYear} />)} />
           <Route path="/alerts" element={<AlertsPage onYear={setYear} />} />
           <Route path="/rain" element={<RainPage />} />
+          <Route path="/sms" element={<SmsPage />} />
           <Route path="/satellite" element={ready(() => <SatellitePage year={year as number} onYear={setYear} />)} />
           <Route path="/change" element={ready(() => <ChangePage lakes={lakes.data ?? []} years={yearList} />)} />
           <Route path="/cover" element={ready(() => <CoverPage year={year as number} />)} />
@@ -173,7 +190,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
       </main>
-      <div className="legend" aria-label="Map legend">
+      <div ref={legendRef} className="legend" aria-label="Map legend">
         {[
           ['water', 'Water'],
           ['vegetation', 'Vegetation'],

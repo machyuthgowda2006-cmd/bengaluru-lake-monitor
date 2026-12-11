@@ -135,3 +135,11 @@ unit tests 9/9; type check clean.
 Rain page with per-lake 3-day forecast, LAST UPDATED, heavy-rain advisories in IMD terms, official links. One real
 fetch verified (16 lakes, no rain forecast). Tests: backend 62, frontend unit 13, browser 111 (dev) / 111 (production;
 one load timeout on /satellite passed on rerun 40/40). Next: B2 SMS demo (mock only).
+
+## Add-on B2: SMS Alert Centre, demo mode (2026-12-11)
+`/sms` page: demo contacts (fake +91 00000 0000N numbers only), message previews for alert leads and rain
+advisories, Send Test with simulated delivery, message history, clear demo history. Nothing is ever sent.
+Also fixed the map legend covering the bottom of panels (layout test now checks overlap) and made the Overview panel
+keyboard-scrollable. Tests: backend 88, frontend unit 13, browser 121/121 on the production build (dev: 120 + the one
+accessibility failure, fixed and rerun). Known limit: below the supported 720 × 450 size (e.g. 400 × 300) the year
+bar leaves no room for a panel. Next: C, full offline, accessibility and performance check on the RTX 5050 laptop.

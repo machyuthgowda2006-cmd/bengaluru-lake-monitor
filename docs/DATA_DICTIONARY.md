@@ -35,6 +35,12 @@ python pipeline/verify_data.py     # must print PASSED
 `days[]` of `date`, `rain_mm` (calendar-day total, mm), `chance_pct` (highest hourly chance of rain). Written only by a
 refresh; replaced atomically.
 
+## data/state.db: SMS demo tables (B2)
+`demo_contacts` (name, number, added_by, added_at) and `demo_messages` (contact_name, number, kind alert/rain, ref,
+text, created_by, created_at). Both refuse any number that is not `+91 00000 0000N` (CHECK constraint). Delivery
+status is not stored: it is simulated from the message's age (queued < 2 s, sent < 5 s, then delivered; numbers
+ending in 0 fail).
+
 ## data/app.db
 See `backend/app/schema.sql`. Methods: `unet_v2` (headline, 16 lakes, 2 scenes/year averaged, spread = max−min)
 and `rules_v1` (comparison, 5 lakes, 1 scene/year). Areas in hectares, counted only inside the OSM outline and

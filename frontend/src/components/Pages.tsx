@@ -4,7 +4,8 @@ import { Loading } from './Status'
 export function OverviewPage() {
   const { data, error, loading } = useApi<Overview>('/api/overview')
   return (
-    <section className="panel" aria-labelledby="overview-h">
+    // focusable so keyboard users can scroll it when it is taller than the screen (phones)
+    <section className="panel" aria-labelledby="overview-h" tabIndex={0}>
       <p className="eyebrow">Overview</p>
       <h2 id="overview-h">Lake status, {data ? `${data.years[0]}–${data.years.at(-1)}` : '2017–2025'}</h2>
       {loading && <Loading what="lake status" />}

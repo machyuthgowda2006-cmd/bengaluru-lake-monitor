@@ -49,5 +49,16 @@ Changes (POST/PATCH/DELETE) need the header `X-Requested-With: lakes-app` and a 
 | GET | `/api/weather` | anyone | saved forecast (`forecast` or null), `age_minutes`, `is_current` (≤ 3 h old), `advisories` (days ≥ 64.5 mm, IMD heavy and up), `imd_bands`, `official_sources`. Never goes online. |
 | POST | `/api/weather/refresh` | analyst | fetches all lakes from Open-Meteo (one request, 10 s timeout) and saves it; a forecast under 10 min old is kept (`refreshed: false`); 502 with the reason if the fetch fails (saved forecast unchanged). Audited. |
 
+### SMS Alert Centre, demo mode only (add-on B2)
+Nothing here sends a message or uses the network. Numbers must be `+91 00000 0000N` (fake); anything else is 422.
+
+| Method | Path | Who | What |
+|---|---|---|---|
+| GET / POST | `/api/sms/contacts` | anyone / analyst | list; `{name, number}` → 201, 409 duplicate or more than 10 |
+| DELETE | `/api/sms/contacts/{id}` | analyst | remove a demo contact |
+| GET | `/api/sms/preview?kind=alert\|rain&ref=` | anyone | message text, `chars`, `encoding`, `segments`; `ref` = alert id or `lake_id:date` (404 without a rain advisory) |
+| POST | `/api/sms/test` | analyst | `{contact_id, kind, ref}` → stored demo message with simulated `status` |
+| GET / DELETE | `/api/sms/history` | anyone / analyst | demo messages, newest first, with `status` queued → sent → delivered (or failed for numbers ending 0); clear all |
+
 Errors: 404 unknown lake/alert (and `/`, which has no page: use `/docs`), 422 bad `method`/`status`/`year`, 503 pipeline not run.
 Coming in Milestone B: auth, alert review (PATCH), uploads, report downloads.

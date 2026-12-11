@@ -69,3 +69,24 @@ CREATE TABLE IF NOT EXISTS traces (
     traced_at   TEXT NOT NULL,
     PRIMARY KEY (lake_id, date)
 );
+
+-- SMS Alert Centre, DEMO MODE ONLY (add-on B2). Numbers are fake (+91 00000 0000N, checked in app/sms.py);
+-- no message is ever sent. Delivery status is simulated from the message's age, so it is not stored.
+CREATE TABLE IF NOT EXISTS demo_contacts (
+    contact_id  INTEGER PRIMARY KEY,
+    name        TEXT NOT NULL,
+    number      TEXT UNIQUE NOT NULL CHECK (number GLOB '+91 00000 0000[0-9]'),
+    added_by    TEXT NOT NULL,
+    added_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS demo_messages (
+    message_id    INTEGER PRIMARY KEY,
+    contact_name  TEXT NOT NULL,
+    number        TEXT NOT NULL CHECK (number GLOB '+91 00000 0000[0-9]'),
+    kind          TEXT NOT NULL CHECK (kind IN ('alert', 'rain')),
+    ref           TEXT NOT NULL,                        -- alert_id, or lake_id:date for rain
+    text          TEXT NOT NULL,
+    created_by    TEXT NOT NULL,
+    created_at    TEXT NOT NULL
+);

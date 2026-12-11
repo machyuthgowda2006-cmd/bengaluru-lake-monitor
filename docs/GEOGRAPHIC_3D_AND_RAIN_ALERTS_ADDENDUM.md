@@ -1,6 +1,6 @@
 # Addendum: geographic zoom, grounded map, rain advisories, SMS demo
 
-Status: **approved 2026-12-11. A1, A2 and B1 done** (globe intro with boundaries; offline MapLibre street map; rain forecast page); B2, C to do. Owner's answers
+Status: **approved 2026-12-11. A1, A2, B1 and B2 done** (globe intro; offline street map; rain forecast page; SMS demo centre); C to do. Owner's answers
 (2026-12-11): MapLibre + offline OSM extract; intro auto-plays once per session with Skip and Replay;
 Open-Meteo for rain; SMS in demo mode only. This add-on does not change the measured results, the models, the
 database `app.db`, or any completed page.
@@ -141,3 +141,16 @@ B2 SMS demo centre → C full offline run, accessibility and performance check o
   Bengaluru, KSNDMC and KSDMA only.
 - Shown with each forecast: area (study area, model grid point per lake), period, source, chance of rain (confidence),
   last update, Open-Meteo CC BY 4.0 credit. No SMS (B2).
+
+## B2 result (2026-12-11)
+- New page `/sms` ("SMS demo", `components/pages/SmsPage.tsx`); backend `app/sms.py`, `routers/sms.py`; two new
+  state.db tables (`demo_contacts`, `demo_messages`), added with CREATE TABLE IF NOT EXISTS, nothing else changed.
+- Demo mode on every part: banner, section headings, preview ("preview, not sent"), each history row, and the
+  message text itself starts "DEMO - NOT SENT.".
+- Fake numbers only (`+91 00000 0000N`), checked by the API and by a database CHECK; a test confirms no SMS code
+  imports a network library. `SmsProvider` is an interface with no implementation; none is configured.
+- Previews for lake alert leads ("not proof of encroachment") and heavy-rain advisories ("not an official warning");
+  length shown as characters, GSM-7/UCS-2 and SMS parts (estimate). Send Test, Message History (simulated
+  queued → sent → delivered, or failed), Clear Demo History (asks first). Changes need an analyst and are audited.
+- Also fixed: the map legend covered the bottom of panels on many pages and sizes (made worse by the A2 credit line).
+  The panel area now ends above the legend's measured height, and a layout test checks for any overlap.

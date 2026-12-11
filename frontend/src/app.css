@@ -395,3 +395,33 @@ a.btn--primary { color: var(--abyss); }
 .rain__fetch .panel__note { margin: 0; }
 .rain__official { margin: var(--space-2) 0 0; padding-left: 1.2rem; font-size: var(--step--1); }
 .rain__official li + li { margin-top: var(--space-1); }
+
+/* SMS Alert Centre (B2): demo mode is marked on every part, in the amber used for "not real / check this" */
+.demobanner { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--alert);
+  border-radius: 4px; background: rgb(244 183 64 / 0.06); }
+.demobanner__title { margin: 0; font-family: var(--font-display); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--alert); font-size: var(--step--1); }
+.demobanner__text { margin: var(--space-1) 0 0; color: var(--ink); font-size: var(--step--1); }
+.chip--demo { color: var(--alert); border-color: rgb(244 183 64 / 0.5); border-style: dashed; text-transform: uppercase;
+  letter-spacing: 0.06em; vertical-align: middle; }
+.chip--sms-delivered { color: var(--signal); border-color: rgb(67 211 230 / 0.5); }
+.chip--sms-failed { color: var(--alert); border-color: rgb(244 183 64 / 0.5); }
+.smscontacts { margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--step--1); }
+.smscontacts li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
+  padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); }
+.smscontacts li .btn { margin-left: auto; }
+.smsform { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 0; }
+.smsform__hint { flex-basis: 100%; margin: 0; }
+.smscompose__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 0; }
+.smspreview { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--alert); border-radius: 4px; }
+.smspreview__label { font-family: var(--font-display); letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 0.72rem; color: var(--alert); }
+.smsmsg { margin: var(--space-2) 0 0; color: var(--ink); font-size: var(--step--1); overflow-wrap: anywhere; }
+
+/* Keep the panels clear of the map legend (its height is measured in App.tsx as --legend-h) */
+.stage { bottom: calc(var(--space-4) + var(--legend-h, 0px) + var(--space-3)); }
+/* a panel taller than that space scrolls inside it instead of running under the legend */
+.stage > .panel { min-height: 0; max-height: 100%; overflow-y: auto; }
+/* SMS form fields shrink to the panel; a dropdown would otherwise be as wide as its longest option */
+.smscompose .filters__field, .smsform .filters__field { min-width: 0; max-width: 100%; }
+.smscompose .select, .smsform .input { width: 100%; max-width: 100%; text-overflow: ellipsis; }
