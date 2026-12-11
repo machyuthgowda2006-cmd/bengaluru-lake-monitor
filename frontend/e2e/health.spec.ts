@@ -1,9 +1,9 @@
 // Offline demo and app health: every page works with all non-local requests blocked, and no page
 // logs a console error, fails a request, or gets an HTTP error from the API.
 import { expect, test } from '@playwright/test'
-import { open, ROUTES, trackNetwork } from './helpers'
+import { open, OTHER_ROUTES, ROUTES, trackNetwork } from './helpers'
 
-for (const route of ROUTES) {
+for (const route of [...ROUTES, ...OTHER_ROUTES]) {
   test(`${route} works offline with no console, request or API errors`, async ({ page }) => {
     const external: string[] = []
     const problems: string[] = []

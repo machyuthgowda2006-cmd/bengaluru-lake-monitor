@@ -143,3 +143,10 @@ Also fixed the map legend covering the bottom of panels (layout test now checks 
 keyboard-scrollable. Tests: backend 88, frontend unit 13, browser 121/121 on the production build (dev: 120 + the one
 accessibility failure, fixed and rerun). Known limit: below the supported 720 × 450 size (e.g. 400 × 300) the year
 bar leaves no room for a panel. Next: C, full offline, accessibility and performance check on the RTX 5050 laptop.
+
+## Add-on C: offline, accessibility and performance check (2026-12-11)
+Offline run of the presentation launcher: no outside connections. axe and offline checks extended to 4 more pages;
+new no-WebGL fallback test; Trace page 404 probe fixed (with test). Intro on the RTX 5050: 129–170 fps average, short
+pauses at the start and the street-map hand-off from shader compiles, mostly gone once cached; Edge defaults to the
+integrated GPU (100 fps), so set it to High performance. Tests: backend 88, unit 13, browser 134/134 (production
+build), lint 0 errors (24 warnings, unchanged). Presentation-day checklist in the addendum. All add-ons done.

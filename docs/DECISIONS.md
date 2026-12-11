@@ -107,3 +107,8 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   real one needs the owner's approval (cost, real people). Delivery is simulated from message age, not stored.
 - D46: The panel column ends above the map legend (its height measured with a ResizeObserver into `--legend-h`), and
   a panel taller than that scrolls. Before this the legend could cover and block a panel's last controls.
+- D47: The Trace page loads a saved trace only when the trace list includes it (no 404 probes), and a failed load
+  is shown to the user instead of being ignored.
+- D48: C performance: the intro's pauses are first-run shader compiles (MapLibre at the hand-off, the globe at the
+  start), which the browser caches. Handled by a warm-up run and the High-performance GPU setting for Edge, not by
+  changing the intro a week before the presentation.

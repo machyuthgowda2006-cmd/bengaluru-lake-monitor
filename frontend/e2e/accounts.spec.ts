@@ -161,6 +161,11 @@ test('ground truth: draw, save, see accuracy, and the test trace is removed afte
   await expect(page.getByRole('region', { name: 'Accuracy table' })).toContainText('U-Net (v2)')
   await expect(page.getByText(/From 1 traced image/)).toBeVisible()
 
+  // coming back to the page loads the saved trace again
+  await page.reload()
+  await expect(page.getByText(/Saved by e2e-admin on \d{4}-\d{2}-\d{2}\. You can edit and save again\./)).toBeVisible()
+  await expect(page.getByText(/^[1-9][\d,]* water pixels/)).toBeVisible()
+
   // remove the test trace so it never counts as ground truth
   const t = (await (await page.request.get('/api/traces')).json())[0]
   const del = await page.request.delete(`/api/traces/${t.lake_id}/${t.date}`, { headers: { 'X-Requested-With': 'lakes-app' } })

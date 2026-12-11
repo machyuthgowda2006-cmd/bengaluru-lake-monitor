@@ -2,7 +2,7 @@
 // hidden so they cannot sway the tracing). Rules and U-Net are then scored against all traces.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { useApi, type LakeDetail, type SceneImage } from '../../lib/api'
+import { getJSON, useApi, type LakeDetail, type SceneImage } from '../../lib/api'
 import { hasRole, send, useAuth } from '../../lib/auth'
 import { onRadioGroupKeyDown, radioTabIndex } from '../../lib/radioGroup'
 import { useSelectedLake } from '../../lib/selection'
@@ -83,7 +83,7 @@ export function TracePage({ lakes }: { lakes: LakeDetail[] }) {
 
       {lake && image?.rgb_url && (
         <Tracer key={`${lake.lake_id}-${image.date}`} lake={lake} date={image.date} rgbUrl={image.rgb_url}
-          canTrace={canTrace} onSaved={() => setVersion((n) => n + 1)} />
+          saved={tracedHere.has(image.date)} canTrace={canTrace} onSaved={() => setVersion((n) => n + 1)} />
       )}
       {!canTrace && (
         <p className="panel__note">
@@ -135,8 +135,8 @@ export function TracePage({ lakes }: { lakes: LakeDetail[] }) {
   )
 }
 
-function Tracer({ lake, date, rgbUrl, canTrace, onSaved }: {
-  lake: LakeDetail; date: string; rgbUrl: string; canTrace: boolean; onSaved: () => void
+function Tracer({ lake, date, rgbUrl, saved, canTrace, onSaved }: {
+  lake: LakeDetail; date: string; rgbUrl: string; saved: boolean; canTrace: boolean; onSaved: () => void
 }) {
   const { width: w, height: h } = lake.window
   const mask = useRef<Uint8Array>(new Uint8Array(w * h))
@@ -165,19 +165,20 @@ function Tracer({ lake, date, rgbUrl, canTrace, onSaved }: {
     setWaterPx(n)
   }, [w, h])
 
+  // Load the saved trace only when the list says there is one: asking for a missing one is a 404.
   useEffect(() => {
+    if (!saved) return
     let live = true
-    fetch(`/api/traces/${lake.lake_id}/${date}`)
-      .then((r) => (r.ok ? r.json() : null))
+    getJSON<TraceRow & { runs: number[] }>(`/api/traces/${lake.lake_id}/${date}`)
       .then((t) => {
-        if (!live || !t) return
+        if (!live) return
         mask.current = decodeRuns(t.runs, w * h)
         setExisting(`Saved by ${t.traced_by} on ${t.traced_at.slice(0, 10)}. You can edit and save again.`)
         draw()
       })
-      .catch(() => {})
+      .catch((e: Error) => live && setStatus({ kind: 'error', text: `The saved trace could not be loaded: ${e.message}` }))
     return () => { live = false }
-  }, [lake.lake_id, date, w, h, draw])
+  }, [saved, lake.lake_id, date, w, h, draw])
 
   const at = (e: ReactPointerEvent<HTMLCanvasElement>): [number, number] => {
     const r = e.currentTarget.getBoundingClientRect()

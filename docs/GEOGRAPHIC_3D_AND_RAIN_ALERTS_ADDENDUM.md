@@ -1,6 +1,6 @@
 # Addendum: geographic zoom, grounded map, rain advisories, SMS demo
 
-Status: **approved 2026-12-11. A1, A2, B1 and B2 done** (globe intro; offline street map; rain forecast page; SMS demo centre); C to do. Owner's answers
+Status: **approved 2026-12-11. A1, A2, B1, B2 and C done** (globe intro; offline street map; rain forecast page; SMS demo centre; offline, accessibility and performance check). Owner's answers
 (2026-12-11): MapLibre + offline OSM extract; intro auto-plays once per session with Skip and Replay;
 Open-Meteo for rain; SMS in demo mode only. This add-on does not change the measured results, the models, the
 database `app.db`, or any completed page.
@@ -154,3 +154,35 @@ B2 SMS demo centre → C full offline run, accessibility and performance check o
   queued → sent → delivered, or failed), Clear Demo History (asks first). Changes need an analyst and are audited.
 - Also fixed: the map legend covered the bottom of panels on many pages and sizes (made worse by the A2 credit line).
   The panel area now ends above the legend's measured height, and a layout test checks for any overlap.
+
+## C result (2026-12-11)
+- **Offline:** `scripts/demo.ps1` (production build, one address) served every page, the map package, glyphs,
+  sprites and the APIs locally; the server process made no connection outside this laptop while every page was opened.
+  The rain page shows the saved forecast, labelled as such; only an analyst's "Fetch new forecast" goes online.
+- **Accessibility:** axe (WCAG 2.0–2.2 A/AA) now also covers `/reports`, `/admin`, `/trace` and `/signin`, desktop and
+  phone, plus the offline health check for those pages. Keyboard, reduced-motion, layout and legend-overlap tests pass.
+- **No WebGL:** new `e2e/fallback.spec.ts`: no intro, no street map, the static Sentinel-2 image with alt text, every
+  page usable, no errors and no map files downloaded.
+- **Bug fixed:** the Trace page asked for a saved trace for every image, so images without one logged a 404 in the
+  console. It now asks only for images the trace list says are saved, and shows an error if that load fails. A test
+  checks that a saved trace loads again after a reload.
+- **Performance (intro flight, 1920 × 1040, cold start, fresh Edge profile, timed with requestAnimationFrame):**
+
+  | GPU | Average | Slowest frames | Where |
+  |---|---|---|---|
+  | RTX 5050 (in-app browser, shaders cached) | 158–170 fps | up to 373 ms, 5–8 frames over 50 ms per run | 0.6 s, 4.5–7 s, 11 s |
+  | RTX 5050 (Edge, no shader cache) | 129 fps | up to 495 ms | start (0–1.3 s) and street-map hand-off (11–14 s) |
+  | RTX 5050 (Edge, shaders cached) | 147 fps | up to 278 ms (start), 167 ms (hand-off) | start, 11–12 s |
+  | Radeon 780M integrated (Edge default) | 100 fps | up to 344 ms | start and hand-off |
+
+  The hand-off pauses are MapLibre compiling its shaders (up to 132 ms each, measured); the browser keeps compiled
+  shaders on disk, so they mostly go after the first run. Edge started by default used the **integrated** GPU.
+- Not changed: the intro choreography (moving the map start earlier would move the pause onto the globe). Not
+  measured: screen readers (NVDA/Narrator) and real touch; map panning smoothness beyond the intro.
+
+### Presentation-day checklist
+1. Windows Settings → System → Display → Graphics → Microsoft Edge → **High performance** (the RTX 5050); check
+   `edge://gpu` shows NVIDIA. Plug in the charger.
+2. Start `scripts\demo.ps1`, open http://localhost:8000 and let the intro play once (fills the shader cache), then
+   open each page once. Present from that same Edge window, full screen (F11).
+3. Fetch a fresh rain forecast while online if you want it current; otherwise the page says it is a saved copy.

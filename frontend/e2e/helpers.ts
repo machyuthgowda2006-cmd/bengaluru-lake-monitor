@@ -1,6 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 
 export const ROUTES = ['/overview', '/map', '/lakes', '/alerts', '/rain', '/sms', '/satellite', '/change', '/cover', '/timelapse', '/sources']
+// Pages outside the main loop above (accounts, downloads, tracing), checked offline and with axe as a visitor.
+export const OTHER_ROUTES = ['/reports', '/admin', '/trace', '/signin']
 export const WIDTHS = [
   { name: 'phone', width: 320, height: 720 },
   { name: 'tablet', width: 768, height: 1024 },

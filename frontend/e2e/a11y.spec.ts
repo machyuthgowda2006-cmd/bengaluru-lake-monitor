@@ -1,10 +1,10 @@
 // Automated WCAG 2.2 A/AA audit (axe-core) of every page, desktop and phone. Fails on serious/critical issues.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { open, ROUTES } from './helpers'
+import { open, OTHER_ROUTES, ROUTES } from './helpers'
 
 for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phone', width: 375, height: 812 }]) {
-  for (const route of ROUTES) {
+  for (const route of [...ROUTES, ...OTHER_ROUTES]) {
     test(`${route} has no serious accessibility issues (${vp.name})`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await open(page, route)
