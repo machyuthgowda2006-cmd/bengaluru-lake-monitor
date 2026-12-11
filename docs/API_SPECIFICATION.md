@@ -60,5 +60,17 @@ Nothing here sends a message or uses the network. Numbers must be `+91 00000 000
 | POST | `/api/sms/test` | analyst | `{contact_id, kind, ref}` → stored demo message with simulated `status` |
 | GET / DELETE | `/api/sms/history` | anyone / analyst | demo messages, newest first, with `status` queued → sent → delivered (or failed for numbers ending 0); clear all |
 
+### Telegram alerts (real messages to the owner's own chat)
+Settings come from `python -m app.manage telegram-setup` (token typed hidden, saved to git-ignored
+`data/telegram.json`) or `LAKES_TELEGRAM_BOT_TOKEN` + `LAKES_TELEGRAM_CHAT_ID`. No route returns the token.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/telegram/status` | analyst | `{configured, chat_name, problem}` |
+| GET | `/api/telegram/preview?kind=alert\|rain&ref=` | analyst | the exact text that would be sent; nothing is sent |
+| POST | `/api/telegram/test` | analyst | sends a test message → 201 stored row |
+| POST | `/api/telegram/send` | analyst | `{kind, ref}` → 201; 409 not set up, 429 under 1.5 s since the last message, 502 Telegram refused or unreachable (audited) |
+| GET | `/api/telegram/history` | analyst | sent messages, newest 50 |
+
 Errors: 404 unknown lake/alert (and `/`, which has no page: use `/docs`), 422 bad `method`/`status`/`year`, 503 pipeline not run.
 Coming in Milestone B: auth, alert review (PATCH), uploads, report downloads.

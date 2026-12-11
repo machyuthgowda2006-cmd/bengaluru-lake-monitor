@@ -14,6 +14,7 @@ export const PAGES: PageDef[] = [
   { path: '/lakes', label: 'Lake explorer', group: 'Monitor', phase: 'done', summary: 'One lake: imagery, classes and history.' },
   { path: '/alerts', label: 'Alerts', group: 'Monitor', phase: 'done', summary: 'Changes that held for two years, with evidence.' },
   { path: '/rain', label: 'Rain', group: 'Monitor', phase: 'done', summary: 'Rain forecast per lake, with heavy-rain advisories.' },
+  { path: '/telegram', label: 'Telegram alerts', group: 'Monitor', phase: 'done', summary: 'Real alerts to your own Telegram chat, free.' },
   { path: '/sms', label: 'SMS demo', group: 'Monitor', phase: 'done', summary: 'Text-message alerts in demo mode: nothing is sent.' },
   { path: '/satellite', label: 'Satellite images', group: 'Analyse', phase: 'done', summary: 'Every scene used, true colour and classes.' },
   { path: '/change', label: 'Historical change', group: 'Analyse', phase: 'done', summary: 'Compare any two years for a lake.' },

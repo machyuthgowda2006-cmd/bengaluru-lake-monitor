@@ -90,3 +90,15 @@ CREATE TABLE IF NOT EXISTS demo_messages (
     created_by    TEXT NOT NULL,
     created_at    TEXT NOT NULL
 );
+
+-- Telegram alerts: messages really sent to the owner's Telegram chat. No phone number or token is stored here
+-- (those settings live in data/telegram.json, outside the database).
+CREATE TABLE IF NOT EXISTS telegram_messages (
+    message_id    INTEGER PRIMARY KEY,
+    kind          TEXT NOT NULL CHECK (kind IN ('alert', 'rain', 'test')),
+    ref           TEXT NOT NULL,                        -- alert_id, lake_id:date for rain, '-' for a test
+    text          TEXT NOT NULL,
+    telegram_id   INTEGER NOT NULL,                     -- Telegram's message_id
+    sent_by       TEXT NOT NULL,
+    sent_at       TEXT NOT NULL
+);

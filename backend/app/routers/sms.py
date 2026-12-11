@@ -28,12 +28,13 @@ class Send(BaseModel):
     ref: str = Field(min_length=1, max_length=60)
 
 
-def _message_text(kind: str, ref: str, con: sqlite3.Connection) -> str:
+def message_text(kind: str, ref: str, con: sqlite3.Connection, prefix: str = sms.DEMO_PREFIX + " ") -> str:
+    """The text for an alert lead or a rain advisory; the SMS demo and Telegram alerts share it."""
     if kind == "alert":
         if not ref.isdigit():
             raise HTTPException(422, "An alert reference is the alert's number.")
         a = get_alert(int(ref), con)
-        return sms.alert_text(a["lake_name"], a["year"], sms.ALERT_KIND.get(a["kind"], a["kind"]), a["message"])
+        return sms.alert_text(a["lake_name"], a["year"], sms.ALERT_KIND.get(a["kind"], a["kind"]), a["message"], prefix)
     lake_id, _, day = ref.partition(":")
     v = weather.view(weather.read_cache())
     adv = next((x for x in v["advisories"] if x["lake_id"] == lake_id and x["date"] == day), None)
@@ -41,7 +42,7 @@ def _message_text(kind: str, ref: str, con: sqlite3.Connection) -> str:
         raise HTTPException(404, "There is no heavy-rain advisory for that lake and day in the saved forecast.")
     updated = datetime.fromisoformat(v["forecast"]["fetched_at"]).astimezone(IST).strftime("%d %b %H:%M IST")
     return sms.rain_text(adv["name"], Date.fromisoformat(day).strftime("%a %d %b"), adv["category"],
-                         adv["rain_mm"], adv["chance_pct"], updated)
+                         adv["rain_mm"], adv["chance_pct"], updated, prefix)
 
 
 def _with_status(row: sqlite3.Row) -> dict:
@@ -84,7 +85,7 @@ def remove_contact(contact_id: int, user: sqlite3.Row = Depends(require_role("an
 @router.get("/preview")
 def preview(kind: Literal["alert", "rain"], ref: str, con: sqlite3.Connection = Depends(read_conn)):
     """The message text that would go out, with its length. Nothing is stored or sent."""
-    text = _message_text(kind, ref, con)
+    text = message_text(kind, ref, con)
     return {"kind": kind, "ref": ref, "text": text, **sms.segments(text), "demo": True}
 
 
@@ -95,7 +96,7 @@ def send_test(body: Send, user: sqlite3.Row = Depends(require_role("analyst")),
     contact = state.execute("SELECT * FROM demo_contacts WHERE contact_id = ?", (body.contact_id,)).fetchone()
     if contact is None:
         raise HTTPException(404, "No such demo contact.")
-    text = _message_text(body.kind, body.ref, con)
+    text = message_text(body.kind, body.ref, con)
     cur = state.execute(
         "INSERT INTO demo_messages (contact_name, number, kind, ref, text, created_by, created_at) VALUES (?,?,?,?,?,?,?)",
         (contact["name"], contact["number"], body.kind, body.ref, text, user["username"], now()))

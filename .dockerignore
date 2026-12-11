@@ -17,3 +17,5 @@ pipeline
 archive
 .env
 *.env
+data/telegram.json
+data/*.tmp

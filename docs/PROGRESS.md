@@ -159,3 +159,11 @@ and `docs/DEPLOYMENT.md` (container not yet built: Docker Desktop was off), `.ba
 (problem, objectives, model metrics, limitations). Tests: backend 89, pipeline 10, unit 13, browser 134/134
 (production build), data verification passed, type check clean, lint 0 errors (24 warnings, unchanged).
 Waiting on the owner: an admin account, ground-truth traces, starting Docker Desktop, any hosting.
+
+## Telegram alerts (2026-12-11)
+Real alerts to the owner's own Telegram chat (free Bot API, no phone number, no DLT). New page `/telegram` (analysts):
+status, test message, preview then send an alert lead or rain advisory, sent history. Setup on the laptop:
+`python -m app.manage telegram-setup` (token typed hidden, saved to git-ignored `data/telegram.json`). Token kept out
+of responses, errors, audit and logs (tested); test servers never read the real settings. Not yet tried against
+real Telegram: needs the owner's bot token. Tests: backend 105, unit 13, browser 145/145 (production build), lint
+0 errors (24 warnings, unchanged).

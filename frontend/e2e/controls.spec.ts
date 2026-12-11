@@ -6,7 +6,7 @@ import { open, ROUTES } from './helpers'
 test('every sidebar link opens its page and keeps the selected lake', async ({ page }) => {
   await open(page, '/overview')
   const nav = page.getByRole('navigation', { name: 'Dashboard pages' })
-  await expect(nav.getByRole('link')).toHaveCount(15) // 14 pages + Sign in
+  await expect(nav.getByRole('link')).toHaveCount(16) // 15 pages + Sign in
   for (const route of [...ROUTES, '/reports', '/admin', '/signin']) {
     await nav.locator(`a[href^="${route}"]`).click()
     await expect(page).toHaveURL(new RegExp(`${route}\\?lake=bellandur`))

@@ -65,14 +65,15 @@ def segments(text: str) -> dict:
     return {"chars": n, "encoding": "GSM-7" if gsm else "UCS-2", "segments": count}
 
 
-def alert_text(lake: str, year: int, kind_label: str, message: str) -> str:
-    return (f"{DEMO_PREFIX} Bengaluru Lakes lead to check: {lake} {year}, {kind_label}. {message}. "
+def alert_text(lake: str, year: int, kind_label: str, message: str, prefix: str = DEMO_PREFIX + " ") -> str:
+    return (f"{prefix}Bengaluru Lakes lead to check: {lake} {year}, {kind_label}. {message}. "
             "Satellite lead, not proof of encroachment.")
 
 
-def rain_text(lake: str, day: str, category: str, rain_mm: float, chance_pct: int | None, updated: str) -> str:
+def rain_text(lake: str, day: str, category: str, rain_mm: float, chance_pct: int | None, updated: str,
+              prefix: str = DEMO_PREFIX + " ") -> str:
     chance = f", chance {chance_pct}%" if chance_pct is not None else ""
-    return (f"{DEMO_PREFIX} Bengaluru Lakes rain forecast: {category} rain ({rain_mm:.1f} mm) near {lake} on {day}"
+    return (f"{prefix}Bengaluru Lakes rain forecast: {category} rain ({rain_mm:.1f} mm) near {lake} on {day}"
             f"{chance}. Open-Meteo forecast, updated {updated}. Not an official warning: check IMD/KSNDMC.")
 
 

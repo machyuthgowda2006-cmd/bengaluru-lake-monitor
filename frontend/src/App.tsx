@@ -11,6 +11,7 @@ import { SatellitePage } from './components/pages/SatellitePage'
 import { SourcesPage } from './components/pages/SourcesPage'
 import { RainPage } from './components/pages/RainPage'
 import { SmsPage } from './components/pages/SmsPage'
+import { TelegramPage } from './components/pages/TelegramPage'
 import { AdminPage } from './components/pages/AdminPage'
 import { ReportsPage } from './components/pages/ReportsPage'
 import { SignInPage } from './components/pages/SignInPage'
@@ -172,6 +173,7 @@ export default function App() {
           <Route path="/lakes" element={ready(() => <LakePage lakes={lakes.data ?? []} years={yearList} year={year as number} onYear={setYear} />)} />
           <Route path="/alerts" element={<AlertsPage onYear={setYear} />} />
           <Route path="/rain" element={<RainPage />} />
+          <Route path="/telegram" element={<TelegramPage />} />
           <Route path="/sms" element={<SmsPage />} />
           <Route path="/satellite" element={ready(() => <SatellitePage year={year as number} onYear={setYear} />)} />
           <Route path="/change" element={ready(() => <ChangePage lakes={lakes.data ?? []} years={yearList} />)} />

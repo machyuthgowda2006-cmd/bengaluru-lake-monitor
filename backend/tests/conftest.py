@@ -15,6 +15,7 @@ os.environ["LAKES_WEB_DIR"] = str(_TMP / "web")
 os.environ["LAKES_DERIVED_DIR"] = str(_TMP / "derived")
 os.environ["LAKES_FRONTEND_DIR"] = str(_TMP / "dist")
 os.environ["LAKES_STATE_DB"] = str(_TMP / "state.db")
+os.environ["LAKES_TELEGRAM_CONFIG"] = str(_TMP / "telegram.json")  # never the owner's real settings
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

@@ -118,3 +118,7 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   `_source`). The laptop stays the presentation target; hosting is optional and needs the owner's approval.
 - D51: Large files stay out of git (and out of Git LFS): raw scenes are re-downloadable, `data/web` and `app.db`
   are rebuildable by the pipeline, and `_source` is the supplied original. Backup is the full-folder USB copy.
+- D52: Real alerts go to Telegram, not SMS: free, no DLT registration, no phone number stored. The bot token is
+  typed hidden into `app.manage telegram-setup` and kept in git-ignored `data/telegram.json` (not in the Docker
+  image); errors are scrubbed of it and httpx request logging is silenced, since the token is in every URL. Sending
+  is manual (analyst), one message per 1.5 s (Telegram FAQ), audited. The SMS demo is unchanged.

@@ -425,3 +425,7 @@ a.btn--primary { color: var(--abyss); }
 /* SMS form fields shrink to the panel; a dropdown would otherwise be as wide as its longest option */
 .smscompose .filters__field, .smsform .filters__field { min-width: 0; max-width: 100%; }
 .smscompose .select, .smsform .input { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+
+/* Telegram alerts page */
+.tgsetup__steps { margin: var(--space-2) 0 0; padding-left: 1.4em; display: grid; gap: var(--space-2); }
+.tgsetup__steps code { overflow-wrap: anywhere; }

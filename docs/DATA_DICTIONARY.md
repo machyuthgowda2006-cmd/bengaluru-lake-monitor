@@ -41,6 +41,9 @@ text, created_by, created_at). Both refuse any number that is not `+91 00000 000
 status is not stored: it is simulated from the message's age (queued < 2 s, sent < 5 s, then delivered; numbers
 ending in 0 fail).
 
+`telegram_messages` (kind alert/rain/test, ref, text, telegram_id, sent_by, sent_at): messages really sent to the
+owner's Telegram chat. No phone number or token is stored in the database.
+
 ## data/app.db
 See `backend/app/schema.sql`. Methods: `unet_v2` (headline, 16 lakes, 2 scenes/year averaged, spread = max−min)
 and `rules_v1` (comparison, 5 lakes, 1 scene/year). Areas in hectares, counted only inside the OSM outline and

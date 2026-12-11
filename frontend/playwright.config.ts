@@ -10,7 +10,8 @@ const prod = !!process.env.E2E_PROD
 const api = {
   command: '..\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8010',
   url: 'http://127.0.0.1:8010/api/health',
-  env: { LAKES_STATE_DB: E2E_STATE_DB }, // test accounts never reach data/state.db
+  // test accounts never reach data/state.db, and the owner's real Telegram settings are never read
+  env: { LAKES_STATE_DB: E2E_STATE_DB, LAKES_TELEGRAM_CONFIG: '.e2e/no-telegram.json', LAKES_TELEGRAM_BOT_TOKEN: '', LAKES_TELEGRAM_CHAT_ID: '' },
   reuseExistingServer: false, // never borrow a running API: it could be using the real state.db
   timeout: 60_000,
 }
