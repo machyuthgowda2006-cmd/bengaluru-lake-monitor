@@ -1,6 +1,6 @@
 # Addendum: geographic zoom, grounded map, rain advisories, SMS demo
 
-Status: **approved 2026-12-11. A1 and A2 done** (globe intro with boundaries; offline MapLibre street map with hand-off); B1, B2, C to do. Owner's answers
+Status: **approved 2026-12-11. A1, A2 and B1 done** (globe intro with boundaries; offline MapLibre street map; rain forecast page); B2, C to do. Owner's answers
 (2026-12-11): MapLibre + offline OSM extract; intro auto-plays once per session with Skip and Replay;
 Open-Meteo for rain; SMS in demo mode only. This add-on does not change the measured results, the models, the
 database `app.db`, or any completed page.
@@ -128,3 +128,16 @@ B2 SMS demo centre → C full offline run, accessibility and performance check o
 - Retired: `three/CityMap.tsx`, `three/lakeGeometry.ts` and its test (archived, not deleted).
 - New dependencies: maplibre-gl 6.22.0, pmtiles 4.5.0, @protomaps/basemaps 5.7.2 (exact versions). The map
   chunk is 319 KB gzipped plus a 525 KB worker, loaded only with the map.
+
+## B1 result (2026-12-11)
+- New **Rain** page (`/rain`, `components/pages/RainPage.tsx`, `lib/rain.ts`); backend `app/weather.py` and
+  `routers/weather.py`; cache `data/derived/weather_forecast.json`. No new dependency (uses `httpx`).
+- Forecast: Open-Meteo `/v1/forecast`, daily `precipitation_sum` and `precipitation_probability_max`, 3 days,
+  Asia/Kolkata, one request for all 16 lakes. Fetched only when an analyst presses "Fetch new forecast".
+- Every view shows LAST UPDATED; over 3 hours old it reads "Saved forecast, not current". Offline the saved copy is shown.
+- Heavy-rain advisories use IMD's 24-hour bands from heavy up (64.5 / 115.6 / 204.5 mm; IMD SOP 2021). Light and
+  moderate bands were not confirmed from an IMD source, so they are not used.
+- Elevated flood risk is deliberately not produced (no current lake levels). Official warnings are links to IMD
+  Bengaluru, KSNDMC and KSDMA only.
+- Shown with each forecast: area (study area, model grid point per lake), period, source, chance of rain (confidence),
+  last update, Open-Meteo CC BY 4.0 credit. No SMS (B2).

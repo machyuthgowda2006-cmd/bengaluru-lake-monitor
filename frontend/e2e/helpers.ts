@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-export const ROUTES = ['/overview', '/map', '/lakes', '/alerts', '/satellite', '/change', '/cover', '/timelapse', '/sources']
+export const ROUTES = ['/overview', '/map', '/lakes', '/alerts', '/rain', '/satellite', '/change', '/cover', '/timelapse', '/sources']
 export const WIDTHS = [
   { name: 'phone', width: 320, height: 720 },
   { name: 'tablet', width: 768, height: 1024 },

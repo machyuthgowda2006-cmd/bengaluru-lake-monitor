@@ -13,6 +13,7 @@ export const PAGES: PageDef[] = [
   { path: '/map', label: '3D map', group: 'Monitor', phase: 'done', summary: 'Fly over the study area and pick a lake.' },
   { path: '/lakes', label: 'Lake explorer', group: 'Monitor', phase: 'done', summary: 'One lake: imagery, classes and history.' },
   { path: '/alerts', label: 'Alerts', group: 'Monitor', phase: 'done', summary: 'Changes that held for two years, with evidence.' },
+  { path: '/rain', label: 'Rain', group: 'Monitor', phase: 'done', summary: 'Rain forecast per lake, with heavy-rain advisories.' },
   { path: '/satellite', label: 'Satellite images', group: 'Analyse', phase: 'done', summary: 'Every scene used, true colour and classes.' },
   { path: '/change', label: 'Historical change', group: 'Analyse', phase: 'done', summary: 'Compare any two years for a lake.' },
   { path: '/cover', label: 'Water & vegetation', group: 'Analyse', phase: 'done', summary: 'Open water versus vegetation, lake by lake.' },

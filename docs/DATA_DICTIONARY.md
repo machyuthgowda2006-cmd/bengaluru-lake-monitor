@@ -30,6 +30,10 @@ python pipeline/verify_data.py     # must print PASSED
 
 ## data/derived/
 `v2_scene_rows.csv`, `v1_rows.csv` (recomputed measurements), `verification.json` (check result).
+`weather_forecast.json` (B1): the last Open-Meteo forecast. `fetched_at` (UTC), `source`, `source_url`, `licence`,
+`timezone` (Asia/Kolkata), `lakes[]` with `lake_id`, `name`, `grid_lat`/`grid_lon` (the model grid point used) and
+`days[]` of `date`, `rain_mm` (calendar-day total, mm), `chance_pct` (highest hourly chance of rain). Written only by a
+refresh; replaced atomically.
 
 ## data/app.db
 See `backend/app/schema.sql`. Methods: `unet_v2` (headline, 16 lakes, 2 scenes/year averaged, spread = max−min)

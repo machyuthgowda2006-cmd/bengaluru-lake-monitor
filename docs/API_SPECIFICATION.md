@@ -43,5 +43,11 @@ Changes (POST/PATCH/DELETE) need the header `X-Requested-With: lakes-app` and a 
 | GET | `/api/reports/lake/{id}.pdf`, `/api/reports/city.pdf` | anyone | PDF reports |
 | GET | `/api/reports/yearly.csv?method=`, `/api/reports/alerts.csv`, `/api/reports/lakes.geojson` | anyone | downloads |
 
+### Rain forecast (add-on B1)
+| Method | Path | Who | What |
+|---|---|---|---|
+| GET | `/api/weather` | anyone | saved forecast (`forecast` or null), `age_minutes`, `is_current` (≤ 3 h old), `advisories` (days ≥ 64.5 mm, IMD heavy and up), `imd_bands`, `official_sources`. Never goes online. |
+| POST | `/api/weather/refresh` | analyst | fetches all lakes from Open-Meteo (one request, 10 s timeout) and saves it; a forecast under 10 min old is kept (`refreshed: false`); 502 with the reason if the fetch fails (saved forecast unchanged). Audited. |
+
 Errors: 404 unknown lake/alert (and `/`, which has no page: use `/docs`), 422 bad `method`/`status`/`year`, 503 pipeline not run.
 Coming in Milestone B: auth, alert review (PATCH), uploads, report downloads.

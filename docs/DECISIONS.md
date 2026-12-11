@@ -95,3 +95,10 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   module worker script as finished, so `networkidle` could hang. `trackNetwork` in `e2e/helpers.ts` waits for
   500 ms with no request in flight, skipping only that worker script. Map tile reads that MapLibre cancels
   when the camera moves are accepted; every other failed request still fails the test.
+- D42: B1 rain forecasts come from Open-Meteo (free, no key, CC BY 4.0), fetched by the backend only, on an analyst's
+  request, and cached in `data/derived/weather_forecast.json`. Readers always get the cache, so the app stays offline;
+  a forecast older than 3 hours is labelled a saved copy. Refreshes under 10 minutes apart reuse the cache (fair use).
+- D43: Rain advisories name only IMD's heavy, very heavy and extremely heavy bands (IMD SOP 2021). No flood-risk level
+  is computed: the project has no current lake levels or drainage data, so a per-lake flood claim would be invented.
+  Official warnings are never generated, only linked (IMD Bengaluru, KSNDMC, KSDMA).
+- D44: Rain is its own page (`/rain`), separate from the satellite Alerts, so forecasts and observed changes never mix.

@@ -130,3 +130,8 @@ Also fixed: the loading screen got stuck when a page opened straight on the map.
 A2 checks (2026-12-11): fixed the health test hang (D41) and a real bug it had hidden: the map downloaded
 the latest satellite image twice on every open. Browser suite 99/99 in dev and 99/99 on the production build;
 unit tests 9/9; type check clean.
+
+## Add-on B1: rain forecast (2026-12-11)
+Rain page with per-lake 3-day forecast, LAST UPDATED, heavy-rain advisories in IMD terms, official links. One real
+fetch verified (16 lakes, no rain forecast). Tests: backend 62, frontend unit 13, browser 111 (dev) / 111 (production;
+one load timeout on /satellite passed on rerun 40/40). Next: B2 SMS demo (mock only).

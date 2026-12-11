@@ -9,6 +9,7 @@ import { ChangePage } from './components/pages/ChangePage'
 import { CoverPage } from './components/pages/CoverPage'
 import { SatellitePage } from './components/pages/SatellitePage'
 import { SourcesPage } from './components/pages/SourcesPage'
+import { RainPage } from './components/pages/RainPage'
 import { AdminPage } from './components/pages/AdminPage'
 import { ReportsPage } from './components/pages/ReportsPage'
 import { SignInPage } from './components/pages/SignInPage'
@@ -154,6 +155,7 @@ export default function App() {
           {/* Routes always exist, so a deep link never falls through to the redirect while data loads. */}
           <Route path="/lakes" element={ready(() => <LakePage lakes={lakes.data ?? []} years={yearList} year={year as number} onYear={setYear} />)} />
           <Route path="/alerts" element={<AlertsPage onYear={setYear} />} />
+          <Route path="/rain" element={<RainPage />} />
           <Route path="/satellite" element={ready(() => <SatellitePage year={year as number} onYear={setYear} />)} />
           <Route path="/change" element={ready(() => <ChangePage lakes={lakes.data ?? []} years={yearList} />)} />
           <Route path="/cover" element={ready(() => <CoverPage year={year as number} />)} />
