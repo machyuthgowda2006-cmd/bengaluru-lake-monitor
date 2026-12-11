@@ -1,0 +1,19 @@
+# Keep the image to what the server needs: no raw scenes, supplied originals, model, secrets or local state.
+.git
+.venv
+_source
+data/big
+data/state.db
+data/*.db-*
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+frontend/.e2e
+frontend/test-results
+frontend/playwright-report
+frontend/*.bak-*
+pipeline
+archive
+.env
+*.env

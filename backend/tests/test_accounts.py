@@ -14,6 +14,15 @@ def test_login_sets_httponly_strict_cookie_and_me_works(client, users):
     me = c.get("/api/auth/me").json()
     assert me["username"] == "test-analyst" and me["role"] == "analyst"
     assert "password" not in str(me).lower()
+    assert "secure" not in header  # offline demo on http://localhost: a Secure cookie would never be sent back
+
+
+def test_cookie_is_secure_when_hosted_over_https(client, users, monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "SECURE_COOKIE", True)
+    raw = client.post("/api/auth/login", json={"username": "test-analyst", "password": users["analyst"]}, headers=HDR)
+    assert raw.status_code == 200
+    assert "secure" in raw.headers["set-cookie"].lower()
 
 
 def test_wrong_password_and_unknown_user_look_the_same(client, users):

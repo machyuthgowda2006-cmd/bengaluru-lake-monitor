@@ -150,3 +150,12 @@ new no-WebGL fallback test; Trace page 404 probe fixed (with test). Intro on the
 pauses at the start and the street-map hand-off from shader compiles, mostly gone once cached; Edge defaults to the
 integrated GPU (100 fps), so set it to High performance. Tests: backend 88, unit 13, browser 134/134 (production
 build), lint 0 errors (24 warnings, unchanged). Presentation-day checklist in the addendum. All add-ons done.
+
+## Completion pass (2026-12-11)
+Audit found the system complete; gaps closed: a real model test (`pipeline/tests/test_model_inference.py`: the U-Net
+loads with the safe loader and reproduces the stored class maps and hectares, 100 % / 0.00 ha for all 16 lakes on one
+scene, CUDA), a check that no code unpickles files, a Secure-cookie switch for HTTPS hosting (with test), a Dockerfile
+and `docs/DEPLOYMENT.md` (container not yet built: Docker Desktop was off), `.bak` files ignored, README rewritten
+(problem, objectives, model metrics, limitations). Tests: backend 89, pipeline 10, unit 13, browser 134/134
+(production build), data verification passed, type check clean, lint 0 errors (24 warnings, unchanged).
+Waiting on the owner: an admin account, ground-truth traces, starting Docker Desktop, any hosting.

@@ -112,3 +112,9 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
 - D48: C performance: the intro's pauses are first-run shader compiles (MapLibre at the hand-off, the globe at the
   start), which the browser caches. Handled by a warm-up run and the High-performance GPU setting for Edge, not by
   changing the intro a week before the presentation.
+- D49: Session cookie is Secure only when `LAKES_SECURE_COOKIE=1` (hosted over HTTPS); the offline demo stays on
+  http://localhost, where a Secure cookie would never be sent back.
+- D50: Deployment is a single Docker image built locally with the derived data baked in (no raw scenes, model or
+  `_source`). The laptop stays the presentation target; hosting is optional and needs the owner's approval.
+- D51: Large files stay out of git (and out of Git LFS): raw scenes are re-downloadable, `data/web` and `app.db`
+  are rebuildable by the pipeline, and `_source` is the supplied original. Backup is the full-folder USB copy.

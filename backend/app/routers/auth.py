@@ -10,6 +10,7 @@ from ..accounts import (
     public_user, record_failure, require_app_header, require_role, session_user, state_conn, verify_login,
     _hasher,
 )
+from .. import config
 from ..config import SESSION_COOKIE, SESSION_HOURS
 
 router = APIRouter(tags=["accounts"])
@@ -34,9 +35,9 @@ class UserUpdate(BaseModel):
 
 
 def _set_cookie(response: Response, token: str) -> None:
-    # secure=False: the app runs on http://localhost for the offline demo. Turn on behind HTTPS.
+    # Secure only when hosted over HTTPS (LAKES_SECURE_COOKIE=1); the offline demo is http://localhost.
     response.set_cookie(SESSION_COOKIE, token, max_age=SESSION_HOURS * 3600, httponly=True,
-                        samesite="strict", secure=False, path="/")
+                        samesite="strict", secure=config.SECURE_COOKIE, path="/")
 
 
 @router.post("/auth/login", dependencies=changes)

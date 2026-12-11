@@ -13,6 +13,8 @@ FRONTEND_DIR = Path(os.environ.get("LAKES_FRONTEND_DIR", ROOT / "frontend" / "di
 # People and their actions (accounts, sessions, audit, reviews, uploads, traces). Not rebuilt by the pipeline.
 STATE_DB_PATH = Path(os.environ.get("LAKES_STATE_DB", DATA_DIR / "state.db"))
 SESSION_COOKIE = "lakes_session"
+# Set LAKES_SECURE_COOKIE=1 when the app is served over HTTPS (hosted); the offline demo is plain http://localhost.
+SECURE_COOKIE = os.environ.get("LAKES_SECURE_COOKIE", "") == "1"
 SESSION_HOURS = 8
 # Every request that changes something must carry this header. Browsers cannot add a custom header to a
 # cross-site request without a CORS preflight, which this API does not allow, so it blocks CSRF.
