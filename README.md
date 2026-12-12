@@ -26,7 +26,7 @@ year from 2017 to 2025, and raises **leads to verify** when a lake changes sharp
 | Dashboard | 3D globe intro, offline street map, lake explorer, two-year comparison, time-lapse, land-cover charts, alert review |
 | Reports | Per-lake and city PDF, CSV and GeoJSON downloads, generated from the database |
 | Ground truth | In-app tracing tool; accuracy against your traces appears once traces are saved (none yet) |
-| Extras | Rain forecast advisories and weather now per lake (Open-Meteo, IMD bands, offline cache), cyclones near India on the map (GDACS, offline cache), SMS alert centre in demo mode (sends nothing), real Telegram alerts to your own chat (free; setup: `python -m app.manage telegram-setup` in `backend`) |
+| Extras | Rain forecast advisories and weather now per lake (Open-Meteo, IMD bands, offline cache), cyclones near India on the map (GDACS, offline cache), live rain radar and cloud layers on the map (RainViewer, NASA GIBS; off by default, need internet, never saved), SMS alert centre in demo mode (sends nothing), real Telegram alerts to your own chat (free; setup: `python -m app.manage telegram-setup` in `backend`) |
 
 ## Model and accuracy (measured, not estimated)
 - **U-Net**: 10 input channels (6 bands + NDWI, MNDWI, NDVI, NDBI), 4 classes (water, vegetation, built-up, dry), trained by the supplied

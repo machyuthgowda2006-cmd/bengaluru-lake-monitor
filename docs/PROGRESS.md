@@ -175,3 +175,12 @@ storms in the North Indian Ocean with tracks, on the map ("Show cyclones") and l
 terms and IMD RSMC's link. Checked live once: 16 lakes' conditions; 3 recent storms (MURASU-26, ARNAB-26, ONE-26),
 none active, closest track about 380 km from the lakes. Saved caches are git-ignored. Not done: rain or cloud map
 tiles (step 3, needs a decision on a key).
+
+## Rain radar and cloud layers (2026-12-12)
+Step 3 of the weather and cyclone plan, with no key: live rain radar (RainViewer) and infrared clouds (NASA GIBS,
+Himawari) as map layers, switched on in the 3D map panel; off by default, loaded straight by the browser, never
+saved. Each shows its picture time and age, a colour key or plain description, and the source's credit; offline it
+says it needs internet. Checked live once: radar picture 7 min old, cloud picture 48 min old, all tiles found,
+storm clouds over the Bay of Bengal and Arabian Sea, clear over Bengaluru. Found and fixed live: GIBS's newest time
+had missing tiles near the city, so a time is now used only when the city's tiles all exist (D55). Tests: unit 20,
+browser 156/156 (production build), lint 0 errors (24 warnings, unchanged). Backend unchanged (124 tests, not rerun).

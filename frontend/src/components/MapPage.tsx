@@ -4,6 +4,7 @@ import type { LakeDetail } from '../lib/api'
 import { sendMapCommand } from '../lib/mapCommands'
 import { useSelectedLake } from '../lib/selection'
 import { useUploads } from '../lib/uploads'
+import { LiveWeatherLayers } from './LiveWeatherLayers'
 import { WeatherNow } from './WeatherNow'
 
 export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string | null }) {
@@ -51,6 +52,7 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
         </button>
         <button className="btn" onClick={() => sendMapCommand('cyclones')}>Show cyclones</button>
       </div>
+      <LiveWeatherLayers />
       <ul className="lakelist" aria-label="Lakes">
         {sorted.map((lk) => (
           <li key={lk.lake_id}>

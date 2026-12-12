@@ -436,3 +436,11 @@ a.btn--primary { color: var(--abyss); }
 .chip--gdacs-red { border-color: #ff6b6b; }      /* same colours as the cyclone tracks on the map */
 .chip--gdacs-orange { border-color: #ffa94d; }
 .chip--gdacs-green { border-color: #8fd694; }
+
+/* Live weather layers (rain radar, clouds) in the map panel */
+.livewx { margin-top: var(--space-4); }
+.livewx h3 { font-size: 1rem; margin: 0 0 var(--space-1); }
+.livewx__layer { margin-top: var(--space-3); }
+.livewx__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); list-style: none; margin: var(--space-2) 0; padding: 0; font-size: 0.8rem; }
+.livewx__key li { display: inline-flex; align-items: center; }
+.livewx__credit { font-size: 0.75rem; margin: var(--space-1) 0 0; }

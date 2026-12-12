@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { CityMeta, LakeDetail } from '../../lib/api'
 import { useCyclones, type Storm } from '../../lib/cyclones'
 import { introCamera } from '../../lib/introCamera'
+import type { LiveKind } from '../../lib/liveLayers'
+import { useLiveLayers } from '../../lib/useLiveLayers'
 import { mapCommands, type MapCommand } from '../../lib/mapCommands'
 import { colourClassMap, mapStyle, BASEMAP, UNDER_LABELS } from '../../lib/mapStyle'
 import { freePadding, MAP_FOV, poseToMapView } from '../../lib/mapView'
@@ -294,6 +296,25 @@ export default function GeoMap(props: Props) {
     ;(map.getSource('cyclones') as GeoJSONSource).setData(stormsGeoJSON(storms ?? []))
   }, [ready, storms])
 
+  // Live rain radar and cloud pictures, only while switched on in the panel; drawn under the lakes.
+  const live = useLiveLayers()
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    for (const kind of ['clouds', 'radar'] as LiveKind[]) {
+      const id = `live-${kind}`
+      const layer = live[kind].status === 'ready' ? live[kind].layer : undefined
+      const shown = map.getSource(id) as { tiles?: string[] } | undefined
+      if (shown && shown.tiles?.[0] === layer?.tiles[0]) continue
+      if (map.getLayer(id)) map.removeLayer(id)
+      if (shown) map.removeSource(id)
+      if (!layer) continue
+      map.addSource(id, { type: 'raster', tiles: layer.tiles, tileSize: 256, maxzoom: layer.maxzoom })
+      map.addLayer({ id, type: 'raster', source: id,
+        paint: { 'raster-opacity': LIVE_OPACITY[kind], 'raster-fade-duration': reducedMotion ? 0 : 300 } }, 'lake-fill')
+    }
+  }, [ready, live, reducedMotion])
+
   // People's uploaded outlines: dashed and a different colour, so they never pass for verified lakes.
   const uploads = useUploads().data
   useEffect(() => {
@@ -319,6 +340,8 @@ export default function GeoMap(props: Props) {
     />
   )
 }
+
+const LIVE_OPACITY: Record<LiveKind, number> = { clouds: 0.55, radar: 0.8 }
 
 function addOverlays(map: MapLibre, props: Props) {
   const { city } = props

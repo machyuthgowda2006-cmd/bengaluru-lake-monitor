@@ -135,3 +135,16 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   shown word for word (its wind text is sometimes inconsistent with its storm category, so it is never reinterpreted),
   IMD's RSMC New Delhi is linked as the official source, and the only number the app adds is the closest distance of
   the track to the lakes. Checked by an analyst like the forecast; tracks drawn on the map, the list is in the panel.
+- D55: Rain radar and cloud map layers (step 3) use two free, keyless sources instead of OpenWeatherMap (which needs
+  a key that would show in tile URLs): RainViewer radar (free tier "for personal and educational use", attribution
+  required, documented maximum zoom 7, no posted rate limit) and NASA GIBS Himawari infrared clouds (no key, "Fees:
+  none", acknowledgement requested; maximum zoom 6). Because RainViewer's terms do not allow copying its content and
+  say nothing about storing tiles, nothing is saved or proxied: the viewer's browser loads the pictures directly, only
+  after a layer is switched on (off by default, so the offline demo makes no outside requests). Each layer shows its
+  picture time and age, is marked "(old)" past 30 min (radar) or 90 min (clouds), reloads every 10 minutes, and on any
+  failure shows no picture and says why; it never falls back to an older one. GIBS lists a time before all its tiles
+  exist (seen live: 404 tiles east of Bengaluru for the newest time), so a time is used only when an India tile and
+  the four tiles round the city all exist. The radar colour key is RainViewer's published table for scheme 2; the
+  cloud key is described in words, not numbers, because GIBS's capabilities do not link a colour map for this layer.
+  IMERG satellite rain was considered and dropped: GIBS serves it only in EPSG:4326, which MapLibre cannot draw.
+  If the app is ever hosted for city teams, RainViewer's "educational use" limit needs their written permission.
