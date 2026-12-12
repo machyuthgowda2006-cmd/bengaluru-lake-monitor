@@ -1,6 +1,7 @@
 // Rain forecast for each lake (add-on B1). Forecast amounts in IMD's terms, never flood predictions.
 // Reading uses only the saved forecast; "Fetch new forecast" (analysts) is the one step that goes online.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useApi } from '../../lib/api'
 import { hasRole, send, useAuth } from '../../lib/auth'
 import { celsius, compass, conditionsLabel, forecastStatus, formatDay, kmh, mm, pct, type WeatherView } from '../../lib/rain'
@@ -13,6 +14,14 @@ export function RainPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const { data, error, loading } = useApi<WeatherView>(`/api/weather${reload ? `?r=${reload}` : ''}`, true)
+  // the sidebar's Weather link opens this page at "Weather now" (#weather), Rainfall at the top
+  const { hash } = useLocation()
+  useEffect(() => {
+    const target = hash === '#weather' ? document.getElementById('weather') : null
+    const smooth = !document.documentElement.classList.contains('reduce-motion')
+    if (target) target.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })
+    else document.getElementById('rain-h')?.closest('.panel')?.scrollTo({ top: 0 })
+  }, [hash, data])
 
   const refresh = async () => {
     setBusy(true)
@@ -152,7 +161,7 @@ function WeatherNowTable({ view }: { view: WeatherView }) {
   const first = lakes[0]?.now
   return (
     <>
-      <h3 className="subhead">Weather now at each lake</h3>
+      <h3 className="subhead" id="weather" tabIndex={-1}>Weather now at each lake</h3>
       {!first ? (
         <p className="panel__note">This saved forecast has no current weather. Fetch a new forecast to add it.</p>
       ) : (

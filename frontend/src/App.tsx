@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { IntroOverlay } from './components/IntroOverlay'
+import { IntroVideo } from './components/IntroVideo'
 import { SceneBoundary } from './components/SceneBoundary'
 import { LakePage } from './components/lake/LakePage'
 import { MapPage } from './components/MapPage'
@@ -19,10 +20,16 @@ import { TracePage } from './components/pages/TracePage'
 import { TimelapsePage } from './components/pages/TimelapsePage'
 import { OverviewPage } from './components/Pages'
 import { Sidebar } from './components/Sidebar'
+import { TopBar } from './components/TopBar'
+import { MapControls } from './components/MapControls'
+import { HomePage } from './components/pages/HomePage'
 import { Loading } from './components/Status'
 import { YearBar } from './components/YearBar'
 import { useApi, type CityMeta, type LakeDetail } from './lib/api'
+import { useMapFrame } from './lib/mapCommands'
+import { useMapSlot } from './lib/mapFrame'
 import { useMotionPreference } from './lib/motion'
+import { hasWebGL } from './lib/webgl'
 import { useSelectedLake } from './lib/selection'
 import type { Stage } from './three/Experience'
 
@@ -36,23 +43,18 @@ const DEFAULT_LAKE = 'bellandur'
 // Loader reads three.js loading progress, so it is lazy too: three.js stays out of the first download.
 const Loader = lazy(() => import('./components/Loader').then((m) => ({ default: m.Loader })))
 
-function hasWebGL() {
-  try {
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 export default function App() {
   const { reduced: reducedMotion, setReduced } = useMotionPreference()
   const [webgl] = useState(hasWebGL)
   const appRef = useRef<HTMLDivElement>(null)
-  const legendRef = useRef<HTMLDivElement>(null)
   const [mapFailed, setMapFailed] = useState(false)
   const [stage, setStage] = useState<Stage>(() => (sessionStorage.getItem('introSeen') ? 'explore' : 'intro'))
   const [progress, setProgress] = useState(0)
+  // The opening film; the 3D globe flight plays instead if the film cannot (missing file, no decoder).
+  const [film, setFilm] = useState<'video' | 'globe'>('video')
+  /** true for the short fade from the film to the dashboard */
+  const [leaving, setLeaving] = useState(false)
   const city = useApi<CityMeta>('/api/city')
   const lakes = useApi<LakeDetail[]>('/api/lakes/details')
   const [year, setYear] = useState<number | null>(null)
@@ -83,10 +85,20 @@ export default function App() {
     if (city.data && year === null) setYear(city.data.years.at(-1)?.year ?? null)
   }, [city.data, year])
 
-  const finishIntro = useCallback(() => {
+  const endIntro = useCallback(() => {
     sessionStorage.setItem('introSeen', '1')
+    setLeaving(false)
     setStage('explore')
   }, [])
+  // Leaving the film: it fades and zooms out over 0.7 s while the dashboard fades in (at once with reduced motion).
+  const leaveTimer = useRef(0)
+  const finishIntro = useCallback(() => {
+    if (film !== 'video' || reducedMotion) return endIntro()
+    setLeaving(true)
+    window.clearTimeout(leaveTimer.current)
+    leaveTimer.current = window.setTimeout(endIntro, 700)
+  }, [film, reducedMotion, endIntro])
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
   // Storyboard step 4: a flight that plays to the end lands on a lake (the one in the link, else Bellandur,
   // the largest). Skipping goes straight to the dashboard without choosing a lake.
   const selectedRef = useRef(selected)
@@ -100,7 +112,10 @@ export default function App() {
     setStage('intro')
   }, [])
 
-  const showIntro = stage === 'intro' && webgl
+  // Reduced motion never plays the film (as with the flight): straight to the dashboard, no lake chosen.
+  if (stage === 'intro' && reducedMotion && film === 'video') setStage('explore')
+
+  const showIntro = stage === 'intro' && (film === 'video' ? !reducedMotion : webgl)
   const showStreetMap = webgl && !mapFailed && (!showIntro || progress >= MAP_MOUNT_AT)
   const staticMap = city.data && (
     <img
@@ -110,22 +125,27 @@ export default function App() {
     />
   )
 
-  // The panels end above the map legend, whatever its height (it wraps on narrow screens), so it never
-  // covers the bottom of a panel.
-  useEffect(() => {
-    const legend = legendRef.current
-    const app = appRef.current
-    if (!legend || !app) return
-    const fit = () => app.style.setProperty('--legend-h', `${Math.ceil(legend.getBoundingClientRect().height)}px`)
-    fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(legend)
-    return () => ro.disconnect()
-  }, [])
+  // The map shows through the frame on screen (Home's, or the shared one behind the other pages).
+  const slot = useMapSlot()
+  const frame = useMapFrame()
+  const framed = !showIntro && !!frame
+  const frameVars = frame
+    ? ({ '--fl': `${frame.left}px`, '--ft': `${frame.top}px`, '--fr': `${window.innerWidth - frame.right}px`,
+        '--fb': `${window.innerHeight - frame.bottom}px` } as CSSProperties)
+    : undefined
+  const isHome = pathname === '/home'
+  const currentLake = lakes.data?.find((l) => l.lake_id === selected)
 
   return (
-    <div ref={appRef} className={`app ${showIntro ? 'app--intro' : ''}`}>
-      {showIntro && (
+    <div
+      ref={appRef}
+      className={`app ${showIntro && !leaving ? 'app--intro' : ''} ${leaving ? 'app--leaving' : ''} ${framed ? 'app--framed' : ''} ${framed && frame!.bottom - frame!.top < 90 ? 'app--frame-hidden' : ''}`}
+      style={frameVars}
+    >
+      {showIntro && film === 'video' && (
+        <IntroVideo leaving={leaving} onProgress={setProgress} onEnded={introPlayedOut} onFail={() => setFilm('globe')} />
+      )}
+      {showIntro && film === 'globe' && (
         <SceneBoundary fallback={staticMap}>
           <Suspense fallback={null}>
             <Experience reducedMotion={reducedMotion} city={city.data} onIntroDone={introPlayedOut} onProgress={setProgress} />
@@ -141,7 +161,7 @@ export default function App() {
               year={year}
               selected={selected}
               onPickLake={pickLake}
-              handoff={showIntro}
+              handoff={showIntro && film === 'globe'}
               reducedMotion={reducedMotion}
               onFail={() => setMapFailed(true)}
             />
@@ -153,7 +173,7 @@ export default function App() {
       <a className="skiplink" href="#main">
         Skip to page content
       </a>
-      {showIntro && (
+      {showIntro && film === 'globe' && (
         // counts the globe's textures; the street map's files are local and need no loading screen
         <Suspense fallback={null}>
           <Loader />
@@ -161,12 +181,23 @@ export default function App() {
       )}
       {showIntro && <IntroOverlay progress={progress} onSkip={finishIntro} />}
 
-      <Sidebar reducedMotion={reducedMotion} onReducedMotion={setReduced} onReplayIntro={webgl && !reducedMotion && !showIntro ? replayIntro : undefined} />
-      <main className="stage" id="main" tabIndex={-1}>
-        {city.data && year !== null && <YearBar years={city.data.years} year={year} onChange={setYear} />}
-        {!city.data && city.error && <p className="banner">3D map data not ready: {city.error}</p>}
+      <Sidebar />
+      <TopBar reducedMotion={reducedMotion} onReducedMotion={setReduced} onReplayIntro={!reducedMotion && !showIntro ? replayIntro : undefined} />
+      <main className={`stage ${isHome ? 'stage--home' : ''}`} id="main" tabIndex={-1}>
+        <div className="stage__year">
+          {city.data && year !== null && <YearBar years={city.data.years} year={year} onChange={setYear} />}
+          {!city.data && city.error && <p className="banner">3D map data not ready: {city.error}</p>}
+        </div>
+        {!isHome && (
+          <div className="stage__map">
+            <div ref={slot} className="mapslot" />
+            <MapControls lake={currentLake} />
+          </div>
+        )}
+        <div className="stage__pages">
         <Routes>
-          <Route path="/" element={<Navigate to="/overview" replace />} />
+          <Route path="/" element={<Navigate to="/home" replace />} />
+          <Route path="/home" element={ready(() => <HomePage lakes={lakes.data ?? []} years={city.data?.years ?? []} year={year as number} />)} />
           <Route path="/overview" element={<OverviewPage />} />
           <Route path="/map" element={<MapPage lakes={lakes.data ?? []} error={lakes.error} />} />
           {/* Routes always exist, so a deep link never falls through to the redirect while data loads. */}
@@ -189,10 +220,11 @@ export default function App() {
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/reports" element={<ReportsPage lakes={lakes.data ?? []} />} />
           <Route path="/trace" element={<TracePage lakes={lakes.data ?? []} />} />
-          <Route path="*" element={<Navigate to="/overview" replace />} />
+          <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
+        </div>
       </main>
-      <div ref={legendRef} className="legend" aria-label="Map legend">
+      <div className="legend" aria-label="Map legend">
         {[
           ['water', 'Water'],
           ['vegetation', 'Vegetation'],

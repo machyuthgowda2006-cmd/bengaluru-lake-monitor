@@ -217,3 +217,19 @@ the glowing edge still opens the page, keyboard focus ring kept, no console erro
 available: HTTP 502" report was the web dev server running without the API server (stopped for a test run);
 starting the API fixed it, no code change. Tests: browser 159/159 (production build), unit 23, lint 0 errors (24
 warnings, unchanged).
+
+## Dashboard redesign, year timeline and opening film (2026-12-12)
+Includes the earlier glass restyle of the sidebar, year bar and Reports console (D60), and the new
+"Bengaluru Lake Intelligence" dashboard, one-line year timeline and opening film (D61). New Home page after the intro;
+sidebar with nine entries and More (8 pages), skyline line art; header with LIVE / OFFLINE, alerts bell and profile
+menu; one map clipped to a frame with place, 2D / 3D, layers, zoom, re-centre and scale; four cards and three panels
+from the API; navy-and-cyan palette on all pages. The supplied video's corner sparkle was removed in a separate copy
+(original untouched) and served as WebM with an MP4 fallback.
+Found and fixed while testing: the profile menu opened behind the page area (could not be clicked); invisible panels
+took clicks during the intro and blocked Skip; the phone header covered the Menu button; Weather and Rainfall were
+both marked as the current page; the phone drawer stopped 12 px short of the edge; the 3D map page's picture sphere
+drew an empty canvas without WebGL; the Alerts badge's spoken name did not contain its visible text (axe).
+Checked in the browser at 1440 × 900 and 375 × 812: no sideways overflow, film plays with sound and fades into the
+dashboard, Weather opens "Weather now". Tests: browser 172/172 (production build; new tests for Home, More, the
+timeline, the film and the honest LIVE pill), unit 25 (new: frame padding, scale bar, LIVE rule), lint 0 errors (24
+warnings, unchanged). Not done: the backend keeps a 3-day forecast, so the rain chart shows 3 days, not 7.

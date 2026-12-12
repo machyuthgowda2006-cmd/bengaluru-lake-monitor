@@ -14,9 +14,9 @@ import { introCamera } from '../../lib/introCamera'
 import Crosshair from '../bits/Crosshair'
 import type { LiveKind } from '../../lib/liveLayers'
 import { useLiveLayers } from '../../lib/useLiveLayers'
-import { mapCommands, reportMapZoom, type MapCommand } from '../../lib/mapCommands'
+import { getMapFrame, getMapLayers, mapCommands, reportMapPitch, reportMapZoom, type MapCommand, type MapLayer } from '../../lib/mapCommands'
 import { colourClassMap, mapStyle, BASEMAP, UNDER_LABELS } from '../../lib/mapStyle'
-import { freePadding, MAP_FOV, poseToMapView } from '../../lib/mapView'
+import { framePadding, MAP_FOV, poseToMapView } from '../../lib/mapView'
 import { useUploads } from '../../lib/uploads'
 import { utmToLonLat } from '../../lib/utm'
 
@@ -92,9 +92,30 @@ const lakesGeoJSON = (lakes: LakeDetail[]): FeatureCollection => ({
   })),
 })
 
+/** Map padding: the visible map frame, minus the page panel over it (see framePadding). */
 function freeArea() {
   const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect()
-  return freePadding({ w: window.innerWidth, h: window.innerHeight }, box('.rail'), box('.stage .panel'), box('.legend'))
+  return framePadding({ w: window.innerWidth, h: window.innerHeight }, getMapFrame() ?? undefined, box('.stage .panel'), box('.legend'))
+}
+
+/** The point at the centre of the visible map frame, so zoom buttons zoom into what is in view. */
+function frameCentre(map: MapLibre) {
+  const f = getMapFrame()
+  if (!f) return undefined
+  return map.unproject([(f.left + f.right) / 2, (f.top + f.bottom) / 2])
+}
+
+/** Map layers behind each switch in the frame's layer menu. */
+const LAYER_IDS: Record<MapLayer, string[]> = {
+  satellite: ['study-rgb'],
+  classes: ['study-class'],
+  buildings: ['buildings-3d'],
+  outlines: ['lake-glow', 'lake-line'],
+}
+function applyLayers(map: MapLibre) {
+  const on = getMapLayers()
+  for (const [key, ids] of Object.entries(LAYER_IDS) as [MapLayer, string[]][])
+    for (const id of ids) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on[key] ? 'visible' : 'none')
 }
 
 function label(text: string, selected: boolean) {
@@ -142,11 +163,14 @@ export default function GeoMap(props: Props) {
     map.on('webglcontextlost', () => latest.current.onFail())
     map.on('load', () => {
       addOverlays(map, latest.current)
+      applyLayers(map)
       setReady(true)
     })
     mapRef.current = map
     // Tell the panel's zoom field where the map is after every zoom (wheel, pinch, buttons or the field).
     map.on('zoomend', () => reportMapZoom(map.getZoom()))
+    map.on('pitchend', () => reportMapPitch(map.getPitch()))
+    reportMapPitch(map.getPitch())
     return () => {
       mapRef.current = null
       map.remove()
@@ -197,8 +221,13 @@ export default function GeoMap(props: Props) {
       if (!map || latest.current.handoff) return
       const cmd = (e as CustomEvent<MapCommand>).detail
       const duration = latest.current.reducedMotion ? 0 : 450
-      if (cmd === 'zoomIn') map.zoomIn({ duration })
-      else if (cmd === 'zoomOut') map.zoomOut({ duration })
+      const around = frameCentre(map)
+      if (cmd === 'zoomIn') map.zoomTo(map.getZoom() + 1, { duration, around })
+      else if (cmd === 'zoomOut') map.zoomTo(map.getZoom() - 1, { duration, around })
+      else if (cmd === 'view2d' || cmd === 'view3d') {
+        const tilt = latest.current.selected ? LAKE_TILT : CITY_TILT
+        map.easeTo({ pitch: cmd === 'view2d' ? 0 : tilt, duration: latest.current.reducedMotion ? 0 : 700, around })
+      }
       else if (cmd === 'cyclones')
         map.fitBounds(stormBounds(stormsRef.current, latest.current.city), {
           padding: freeArea(), pitch: 0, bearing: 0, duration: latest.current.reducedMotion ? 0 : FLY_MS, essential: false,
@@ -211,11 +240,25 @@ export default function GeoMap(props: Props) {
       if (!map || latest.current.handoff) return
       map.jumpTo({ zoom: (e as CustomEvent<number>).detail })
     }
+    // Layer switches; and a moved or resized map frame (another page, a resized window) re-frames the lake.
+    const onLayers = () => mapRef.current && applyLayers(mapRef.current)
+    let refit = 0
+    const onFrame = () => {
+      clearTimeout(refit)
+      refit = window.setTimeout(() => {
+        if (!latest.current.handoff) fly(latest.current.selected, FLY_MS * 0.4)
+      }, 120)
+    }
     mapCommands.addEventListener('command', on)
     mapCommands.addEventListener('zoomTo', onZoomTo)
+    mapCommands.addEventListener('layers', onLayers)
+    mapCommands.addEventListener('frame', onFrame)
     return () => {
+      clearTimeout(refit)
       mapCommands.removeEventListener('command', on)
       mapCommands.removeEventListener('zoomTo', onZoomTo)
+      mapCommands.removeEventListener('layers', onLayers)
+      mapCommands.removeEventListener('frame', onFrame)
     }
   }, [])
 
@@ -328,7 +371,7 @@ export default function GeoMap(props: Props) {
     }
   }, [ready, live, reducedMotion])
 
-  // People's uploaded outlines: dashed and a different colour, so they never pass for verified lakes.
+  // People's uploaded outlines: dashed and light grey, so they never pass for verified lakes.
   const uploads = useUploads().data
   useEffect(() => {
     const map = mapRef.current
@@ -356,6 +399,7 @@ export default function GeoMap(props: Props) {
       {ready && !handoff && (
         <Crosshair
           containerRef={box}
+          className="crosshair-layer"
           color="#43d3e6"
           opacity={0.55}
           showCoordinates={false}
@@ -433,11 +477,18 @@ function addOverlays(map: MapLibre, props: Props) {
   const state = (k: string) => ['boolean', ['feature-state', k], false] as ['boolean', ['feature-state', string], boolean]
   map.addLayer({ id: 'lake-fill', type: 'fill', source: 'lakes',
     paint: { 'fill-color': '#43d3e6', 'fill-opacity': ['case', state('selected'), 0.14, state('hover'), 0.1, 0.01] } })
+  // a soft cyan glow under each outline; brightest on the selected lake
+  map.addLayer({ id: 'lake-glow', type: 'line', source: 'lakes', paint: {
+    'line-color': '#22e3f2',
+    'line-width': ['case', state('selected'), 10, 6],
+    'line-blur': 6,
+    'line-opacity': ['case', state('selected'), 0.55, state('hover'), 0.4, 0.22],
+  } })
   map.addLayer({ id: 'lake-line', type: 'line', source: 'lakes', paint: {
-    'line-color': ['case', state('selected'), '#f4b740', state('hover'), '#e6eef7', '#43d3e6'],
+    'line-color': ['case', state('selected'), '#9ff7ff', state('hover'), '#e6f7fb', '#22e3f2'],
     'line-width': ['case', state('selected'), 3, state('hover'), 2.4, 1.6],
   } })
-  const level = ['match', ['get', 'level'], 'Red', '#ff6b6b', 'Orange', '#ffa94d', '#8fd694'] as unknown as string
+  const level = ['match', ['get', 'level'], 'Red', '#ff6b6b', 'Orange', '#f4b740', '#8fd694'] as unknown as string
   map.addSource('cyclones', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   map.addLayer({ id: 'cyclone-track', type: 'line', source: 'cyclones', filter: ['==', ['geometry-type'], 'LineString'],
     paint: { 'line-color': level, 'line-width': ['case', ['get', 'active'], 3, 2], 'line-opacity': ['case', ['get', 'active'], 0.95, 0.6],
@@ -447,5 +498,5 @@ function addOverlays(map: MapLibre, props: Props) {
       'circle-stroke-width': 1.5, 'circle-opacity': ['case', ['get', 'active'], 1, 0.7] } })
   map.addSource('uploads', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   map.addLayer({ id: 'uploads', type: 'line', source: 'uploads',
-    paint: { 'line-color': '#e58fd8', 'line-width': 1.8, 'line-dasharray': [2, 1.5] } })
+    paint: { 'line-color': '#c9d6e3', 'line-width': 1.8, 'line-dasharray': [2, 1.5] } })
 }

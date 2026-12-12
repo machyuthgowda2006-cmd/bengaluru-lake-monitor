@@ -6,6 +6,7 @@ import type { Alert } from '../lib/api'
 import { hasRole, send, useAuth } from '../lib/auth'
 import { STATUS_LABEL } from '../lib/labels'
 import { onRadioGroupKeyDown, radioTabIndex } from '../lib/radioGroup'
+import { notifyAlertsChanged } from '../lib/alertCount'
 
 type Status = 'CONFIRMED' | 'DISMISSED' | 'NEEDS_HUMAN_CHECK'
 const CHOICES: { value: Status; label: string }[] = [
@@ -43,6 +44,7 @@ export function AlertReview({ alert, onSaved }: { alert: Alert; onSaved: () => v
     setError(null)
     try {
       await send('PATCH', `/api/alerts/${alert.alert_id}/review`, { status, note, evidence: evidence || null })
+      notifyAlertsChanged()
       close()
       setNote('')
       setEvidence('')

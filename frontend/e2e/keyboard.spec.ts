@@ -27,7 +27,8 @@ test('year bar: arrow keys move the checked year and the focus', async ({ page }
 
 test('every control on the map page is a real, named control', async ({ page }) => {
   await open(page, '/map')
-  await expect(page.getByRole('button', { name: /Re-centre|Reset view/ })).toBeVisible()
+  await expect(page.locator('.stage .panel').getByRole('button', { name: /Re-centre|Reset view/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Re-centre map' })).toBeVisible() // and the map frame's
   await expect(page.getByRole('button', { name: 'Show cyclones' })).toBeVisible()
   const zoom = page.getByRole('spinbutton', { name: 'Zoom' }) // keyboard-reachable zoom: arrows step it
   await expect(zoom).toBeEnabled({ timeout: 15_000 })

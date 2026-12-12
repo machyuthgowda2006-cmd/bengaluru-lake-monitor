@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-export const ROUTES = ['/overview', '/map', '/lakes', '/alerts', '/rain', '/telegram', '/sms', '/satellite', '/change', '/cover', '/timelapse', '/sources']
+export const ROUTES = ['/home', '/overview', '/map', '/lakes', '/alerts', '/rain', '/telegram', '/sms', '/satellite', '/change', '/cover', '/timelapse', '/sources']
 // Pages outside the main loop above (accounts, downloads, tracing), checked offline and with axe as a visitor.
 export const OTHER_ROUTES = ['/reports', '/admin', '/trace', '/signin']
 export const WIDTHS = [
@@ -12,12 +12,28 @@ export const WIDTHS = [
   { name: 'wide', width: 1920, height: 1080 },
 ]
 
+/** A page's content: its panel, or the Home dashboard (cards and panels around the map). */
+export const PAGE_BODY = '.stage .panel, .stage .home'
+
+/** Open the header's profile menu (account, Reduce motion, Replay intro) if it is closed. */
+export async function openProfile(page: Page) {
+  const btn = page.getByRole('button', { name: 'Profile and settings' })
+  if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click()
+  await expect(page.locator('#profile-menu')).toBeVisible()
+}
+
+/** Show the eight pages under More in the sidebar if they are folded away. */
+export async function openMore(page: Page) {
+  const more = page.getByRole('navigation', { name: 'Dashboard pages' }).getByRole('button', { name: /More pages/ })
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click()
+}
+
 /** Open a page as a returning visitor (intro already seen) with Bellandur selected, once loading is done. */
 export async function open(page: Page, route: string, query = '?lake=bellandur') {
   await page.addInitScript(() => sessionStorage.setItem('introSeen', '1'))
   await page.goto(route + query)
   await page.locator('.loader').waitFor({ state: 'detached', timeout: 45_000 }).catch(() => {})
-  await page.locator('.stage .panel').first().waitFor()
+  await page.locator(PAGE_BODY).first().waitFor()
   await expect(page, 'deep link must not redirect').toHaveURL(new RegExp(`${route}(\\?|$)`))
   await page.locator('.stage .panel[aria-label="Loading"]').waitFor({ state: 'detached' }).catch(() => {})
   await page.locator('.loading').first().waitFor({ state: 'detached' }).catch(() => {})

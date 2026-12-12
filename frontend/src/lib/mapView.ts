@@ -27,21 +27,37 @@ export function metresPerPixel(view: MapView) {
 }
 
 export interface Padding { top: number; bottom: number; left: number; right: number }
+type Box = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>
 
 /**
- * Screen area left free by the rail and the page panel, as map padding, so a framed lake is never under a
- * panel. Desktop: between the rail and the panel. Phones: the strip between the panel and the legend.
+ * Map padding that keeps a framed lake inside the visible map frame (the dashboard shows the map in a
+ * frame, not full screen) and clear of the page panel over it. Wide screens: the panel sits on the
+ * frame's right. Phones: the strip between the panel above and the legend below. Without a frame, the
+ * whole screen counts as the frame.
  */
-export function freePadding(viewport: { w: number; h: number }, rail?: DOMRect, panel?: DOMRect, legend?: DOMRect): Padding {
-  const pad: Padding = { top: 24, bottom: 24, left: 24, right: 24 }
+export function framePadding(viewport: { w: number; h: number }, frame?: Box, panel?: Box, legend?: Box): Padding {
+  const f = frame ?? { left: 0, top: 0, right: viewport.w, bottom: viewport.h }
+  const m = frame ? 16 : 24
+  const pad: Padding = { top: f.top + m, left: f.left + m, right: viewport.w - f.right + m, bottom: viewport.h - f.bottom + m }
   if (viewport.w > 760) {
-    const left = rail ? rail.right : 0
-    const right = panel ? panel.left : viewport.w
-    if (right - left > 240) Object.assign(pad, { left: left + 24, right: viewport.w - right + 24 })
+    if (panel && panel.left > f.left && panel.left < f.right && panel.left - f.left > 240) pad.right = viewport.w - panel.left + m
   } else {
-    const top = panel ? panel.bottom : 0
-    const bottom = legend ? legend.top : viewport.h
-    if (bottom - top > 120) Object.assign(pad, { top: top + 16, bottom: viewport.h - bottom + 16 })
+    if (panel && panel.bottom > f.top && f.bottom - panel.bottom > 120) pad.top = panel.bottom + m
+    if (legend && legend.top < f.bottom && legend.top - (pad.top - m) > 120) pad.bottom = viewport.h - legend.top + m
   }
   return pad
+}
+
+const NICE_METRES = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]
+
+/** The longest round distance that fits in `maxPx` at this ground scale, for the map's scale bar. */
+export function scaleBar(metresPerPx: number, maxPx: number): { px: number; label: string; halfLabel: string } | null {
+  if (!(metresPerPx > 0) || !(maxPx > 0)) return null
+  const fit = NICE_METRES.filter((m) => m / metresPerPx <= maxPx)
+  if (!fit.length) return null
+  const m = fit[fit.length - 1]
+  if (m / metresPerPx < 24) return null // too short to read: no bar rather than a misleading speck
+  const km = m >= 1000 // both marks in the same unit: "0.5 km" and "1 km"
+  const words = (v: number) => (km ? `${v / 1000} km` : `${v} m`)
+  return { px: Math.round(m / metresPerPx), label: words(m), halfLabel: words(m / 2) }
 }

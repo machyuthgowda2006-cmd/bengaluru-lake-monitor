@@ -1,6 +1,8 @@
 // Downloads: PDF summaries (per lake and city), CSV tables and the lake outlines as GeoJSON.
 // Every value in them comes from the database, the same figures the pages show.
+import { Download, FileText } from 'lucide-react'
 import type { LakeDetail } from '../../lib/api'
+import { PdfArt } from '../PdfArt'
 import { useSelectedLake } from '../../lib/selection'
 
 export function ReportsPage({ lakes }: { lakes: LakeDetail[] }) {
@@ -9,15 +11,26 @@ export function ReportsPage({ lakes }: { lakes: LakeDetail[] }) {
   const lake = lakes.find((lk) => lk.lake_id === selected)
 
   return (
-    <section className="panel panel--wide panel--scroll" aria-labelledby="reports-h">
-      <p className="eyebrow">Reports</p>
-      <h2 id="reports-h">Download the results</h2>
-      <p className="panel__note">
-        Built on request from the project database: the same figures as the pages, with the sources and the warning
-        that alerts are leads to check, not proof.
-      </p>
+    <section className="panel panel--wide panel--scroll report-console" aria-labelledby="reports-h">
+      <div className="report-console__head">
+        <div>
+          <p className="eyebrow">Reports</p>
+          <h2 id="reports-h" className="report-console__title">
+            <FileText className="report-console__icon" size={28} strokeWidth={1.5} aria-hidden="true" />
+            Download the results
+          </h2>
+        </div>
+        <PdfArt />
+        <p className="panel__note report-console__lead">
+          Built on request from the project database: the same figures as the pages, with the sources and the warning
+          that alerts are leads to check, not proof.
+        </p>
+      </div>
 
-      <h3 className="subhead">One lake (PDF)</h3>
+      <h3 className="subhead report-console__subhead">
+        <FileText size={18} strokeWidth={1.75} aria-hidden="true" />
+        One lake (PDF)
+      </h3>
       <div className="filters">
         <label className="filters__field">
           <span className="eyebrow">Lake</span>
@@ -29,7 +42,8 @@ export function ReportsPage({ lakes }: { lakes: LakeDetail[] }) {
           </select>
         </label>
         {lake ? (
-          <a className="btn btn--primary" href={`/api/reports/lake/${lake.lake_id}.pdf`} download>
+          <a className="btn btn--primary report-console__download" href={`/api/reports/lake/${lake.lake_id}.pdf`} download>
+            <Download size={18} strokeWidth={2} aria-hidden="true" />
             Download {lake.name} report (PDF)
           </a>
         ) : (

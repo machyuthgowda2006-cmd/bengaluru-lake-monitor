@@ -190,4 +190,57 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   1px inside BorderGlow so its coloured ring shows, and the glow layer is drawn above the card (it never takes
   clicks). The keyboard focus ring on the cards is kept. No intro sweep (`animated` off), so nothing moves unless
   the pointer is near a card.
+- D60: Glass "command centre" restyle of three areas the owner marked (sidebar, year timeline, Reports
+  "Download the results"), following the owner's reference image; nothing else changed (no rename, no top menu,
+  no decorative globe or satellite). Choices the owner made:
+  - CSS 3D, not WebGL, for the floating PDF on Reports: layered pages, an orbit ring with a moving light, pages
+    fan out on hover. A second WebGL canvas would compete with the 3D map on the same GPU; CSS keeps it cheap and
+    works without WebGL.
+  - Lucide icons on every sidebar page (lucide-react 1.90.0, ISC, pinned; only used icons are bundled), and on
+    Alerts a red badge with the real count of alerts still to check: `alerts_needing_check` from /api/overview,
+    fetched again whenever a review is saved (`notifyAlertsChanged` in lib/alertCount.ts), hidden at zero or on
+    error, never a fixed number. Screen readers hear "Alerts, N to check".
+  - A slight fixed 3D turn of the sidebar (3 degrees) plus a spring lean toward the pointer (at most 2.4
+    degrees), written to CSS variables; flat with reduced motion and on phones.
+  - On phones (760 px and below) the page list is a pull-out drawer from a Menu button: Escape, a tap outside or
+    picking a page closes it; the page behind is inert and does not scroll; focus moves into the drawer and back
+    to the Menu button.
+  Also: a lit marker and a lit year pill slide to the current page and year (positions from offsetTop/offsetLeft,
+  so the 3D turn does not skew them); the years scroll sideways on narrow screens with the chosen year kept in
+  view; the year pill is a plain colour so text contrast stays measurable. Routes, labels, year filtering, the
+  lake list and the real PDF links (/api/reports/lake/{id}.pdf) are unchanged. The Reports panel is 34rem wide
+  (was 30rem) so its heading fits beside the PDF; the map stays visible.
 
+- D61: "Bengaluru Lake Intelligence" dashboard and the opening film (owner's master prompts of 2026-12-12).
+  - Opening film: the owner's Earth-and-satellite video replaces the 3D globe flight behind the existing intro
+    captions, title, Skip button and progress bar (unchanged). The supplied file had a semi-transparent white
+    four-point sparkle in the bottom-right corner in every frame. A separate copy removes it by reversing that
+    constant overlay (its opacity, at most 33 %, measured over the black space of the first second; strength fitted
+    per frame) and repairing a 2–3 px edge band from its surroundings; only an 80 × 76 px box changes, picture,
+    timing and sound are otherwise untouched. The original file in Downloads was not modified. Served as WebM
+    (VP9 + Opus, 3.3 MB) with the MP4 (H.264 + AAC, 5 MB) as fallback; 848 × 478, 24 fps, 10 s, as supplied (it is
+    not 4K: upscaling would add size, not detail). Plays with sound when the browser allows, otherwise muted with a
+    sound button; fades and zooms out into the dashboard (0.7 s) at the end or on Skip; once per browser session,
+    Replay in the profile menu; reduced motion never plays it. If the film cannot play, the globe flight runs.
+  - Year selector: one cyan line with a dot per observed year and the chosen year large above it (reference
+    image). Only years with a city image (2017–2025); the project makes no projections, so no future years.
+  - Shell: sidebar with the logo, nine main entries (Home, Overview, Lake explorer, 3D map, Weather, Alerts,
+    Rainfall, Reports, Settings) and the other eight pages under a collapsible More; nothing removed or renamed.
+    Weather and Rainfall are two parts of the Rain page (#weather). Bengaluru skyline line art (Vidhana Soudha,
+    SVG) at the foot. Header with title, LIVE MONITOR / OFFLINE, alerts bell and a profile menu that now holds
+    sign in/out, Reduce motion and Replay intro. The 3D tilt, pointer lean and sliding marker of D60 are dropped:
+    the approved design is flat.
+  - LIVE MONITOR only while the browser is online and the saved weather was fetched within 15 minutes;
+    otherwise grey OFFLINE with the reason. Saved or demo data is never called live.
+  - Map: still one MapLibre canvas, drawn once, clipped (clip-path) to the frame of the page on screen; camera
+    padding comes from the frame (framePadding) so lakes are never framed under a panel. Frame controls: place
+    and coordinates, 2D / 3D, layers, zoom, re-centre, scale bar. Lake outlines glow cyan.
+  - Home (new route, opened after the intro): four cards (lake status from open leads, mapped area, open water and
+    vegetation for the chosen year from /history) and three panels (the year's Sentinel-2 picture with date,
+    source, 10 m resolution and cloud; rain forecast; alerts to check, as leads). The backend saves a 3-day
+    forecast (FORECAST_DAYS = 3), so the rain chart shows 3 real days, not 7; the backend was not changed.
+  - Colour lock: navy, glass and cyan everywhere; green, yellow and red only for status. Changed: the Alerts badge
+    (red to yellow, since alerts are leads, not critical), the PDF label (red to cyan), the Karnataka map label
+    (pink to white), uploaded outlines (pink to light grey, still dashed), GDACS's orange storm level (to the
+    warning yellow). Kept on purpose: the land-cover class colours (built-up beige, dry ground orange), because they
+    must match the class images and the PDFs; and the rain-radar colour scale, which must match the radar tiles.

@@ -1,5 +1,5 @@
 // 3D map page: the lake list mirrors the map. Picking a lake here or on the map flies the camera to it.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { LakeDetail } from '../lib/api'
 import { sendMapCommand, sendZoomTo, useMapZoom, ZOOM_RANGE } from '../lib/mapCommands'
@@ -8,6 +8,7 @@ import InfiniteMenu from './bits/InfiniteMenu'
 import ScrubField from './bits/ScrubField'
 import { useSelectedLake } from '../lib/selection'
 import { useUploads } from '../lib/uploads'
+import { hasWebGL } from '../lib/webgl'
 import { LiveWeatherLayers } from './LiveWeatherLayers'
 import { WeatherNow } from './WeatherNow'
 
@@ -18,6 +19,7 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
   const current = lakes.find((lk) => lk.lake_id === selected)
   const uploads = useUploads().data ?? []
   const zoom = useMapZoom()
+  const [webgl] = useState(hasWebGL) // the picture sphere is WebGL: left out when the browser has none
   const pictures = useLakePictures(lakes)
   const plates = useMemo(
     () => pictures.map((p) => ({ image: p.url, title: p.name, description: `Sentinel-2 picture, ${p.date}` })),
@@ -50,7 +52,7 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
       )}
       {uploads.length > 0 && (
         <p className="panel__note">
-          Dashed pink outlines are user-supplied uploads ({uploads.map((u) => u.name).join(', ')}), not verified lakes
+          Dashed light-grey outlines are user-supplied uploads ({uploads.map((u) => u.name).join(', ')}), not verified lakes
           and not measured. <Link to="/admin">Manage uploads</Link>
         </p>
       )}
@@ -79,7 +81,7 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
         <button className="btn" onClick={() => sendMapCommand('cyclones')}>Show cyclones</button>
       </div>
       <LiveWeatherLayers />
-      {plates.length > 0 && (
+      {webgl && plates.length > 0 && (
         <figure className="plates">
           {/* Each lake's newest real satellite picture. Drag to spin; press a tile or its arrow to fly there.
               The plain list below does the same for keyboard and screen-reader users. */}

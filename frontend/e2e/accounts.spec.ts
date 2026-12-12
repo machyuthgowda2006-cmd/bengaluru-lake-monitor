@@ -1,7 +1,7 @@
 // Sign up, sign in, sign out, roles and the admin page, through the real UI.
 import { expect, test, type Page } from '@playwright/test'
 import { E2E_ADMIN } from './accounts'
-import { open } from './helpers'
+import { open, openProfile } from './helpers'
 
 async function submitSignIn(page: Page, username: string, password: string) {
   await open(page, '/signin')
@@ -10,11 +10,20 @@ async function submitSignIn(page: Page, username: string, password: string) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).last().click()
 }
 
+/** The sidebar's Alerts badge shows the database's count of alerts still to check (hidden at zero). */
+async function expectBadgeMatchesApi(page: Page) {
+  const n = (await (await page.request.get('/api/overview')).json()).alerts_needing_check as number
+  const badge = page.getByRole('navigation', { name: 'Dashboard pages' }).locator('a[href^="/alerts"] .rail__badge')
+  if (n > 0) await expect(badge).toHaveText(`${n} to check`)
+  else await expect(badge).toHaveCount(0)
+}
+
 async function signIn(page: Page, username: string, password: string) {
   await submitSignIn(page, username, password)
-  // wait for the session: the sidebar shows the user and a Sign out button once the login has completed
+  // wait for the session: the profile menu shows the user and a Sign out button once the login has completed
   await expect(page).toHaveURL(/\/overview/)
-  await expect(page.getByRole('navigation', { name: 'Dashboard pages' }).getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await openProfile(page)
+  await expect(page.locator('#profile-menu').getByRole('button', { name: 'Sign out' })).toBeVisible()
 }
 
 test('create an account, then sign out and back in', async ({ page }) => {
@@ -24,20 +33,22 @@ test('create an account, then sign out and back in', async ({ page }) => {
   await page.getByLabel('Username').fill(name)
   await page.getByLabel('Password').fill('viewer-password-1')
   await page.getByRole('button', { name: 'Create account' }).last().click()
-  const nav = page.getByRole('navigation', { name: 'Dashboard pages' })
-  await expect(nav).toContainText(name)
-  await expect(nav).toContainText('viewer')
-  await nav.getByRole('button', { name: 'Sign out' }).click()
-  await expect(nav.getByRole('status')).toHaveText('Signed out')
-  await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  const menu = page.locator('#profile-menu')
+  await openProfile(page)
+  await expect(menu).toContainText(name)
+  await expect(menu).toContainText('viewer')
+  await menu.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.locator('.profile .account__notice')).toHaveText('Signed out')
+  await expect(menu.getByRole('link', { name: 'Sign in' })).toBeVisible()
   await signIn(page, name, 'viewer-password-1')
-  await expect(nav).toContainText(name)
+  await expect(menu).toContainText(name)
 })
 
 test('wrong password shows an error and keeps you signed out', async ({ page }) => {
   await submitSignIn(page, E2E_ADMIN.username, 'not-the-password')
   await expect(page.getByRole('alert')).toHaveText('Wrong username or password.')
-  await expect(page.getByRole('navigation', { name: 'Dashboard pages' }).getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await openProfile(page)
+  await expect(page.locator('#profile-menu').getByRole('link', { name: 'Sign in' })).toBeVisible()
 })
 
 test('admin page: closed to visitors, open to admins with accounts and audit log', async ({ page }) => {
@@ -64,7 +75,8 @@ test('an analyst reviews an alert; everyone then sees the verdict', async ({ pag
   await p2.getByLabel('Username').fill(name)
   await p2.getByLabel('Password').fill('analyst-password-1')
   await p2.getByRole('button', { name: 'Create account' }).last().click()
-  await expect(p2.getByRole('navigation', { name: 'Dashboard pages' })).toContainText(name)
+  await openProfile(p2)
+  await expect(p2.locator('#profile-menu')).toContainText(name)
 
   await signIn(page, E2E_ADMIN.username, E2E_ADMIN.password)
   await page.getByRole('navigation', { name: 'Dashboard pages' }).locator('a[href^="/admin"]').click()
@@ -81,6 +93,7 @@ test('an analyst reviews an alert; everyone then sees the verdict', async ({ pag
   await expect(item).toContainText('Dismissed after review')
   await expect(item).toContainText(`by ${name}`)
   await expect(item.getByRole('button', { name: 'Change review' })).toBeFocused()
+  await expectBadgeMatchesApi(p2) // the badge follows the review without a reload
 
   // a visitor sees it too, and it is in the audit log
   const visitorContext = await browser.newContext()
@@ -97,6 +110,7 @@ test('an analyst reviews an alert; everyone then sees the verdict', async ({ pag
   await item.getByLabel('Note (required)').fill('reopened by e2e test')
   await item.getByRole('button', { name: 'Save review' }).click()
   await expect(item).toContainText('Needs a ground check')
+  await expectBadgeMatchesApi(p2)
   await other.close()
   await visitorContext.close()
 })
@@ -128,7 +142,7 @@ test('admin uploads an outline; it is listed, flagged on the map page, and can b
   await expect(page.getByRole('list', { name: 'Uploaded outlines' })).toContainText('user-supplied')
 
   await page.getByRole('navigation', { name: 'Dashboard pages' }).locator('a[href^="/map"]').click()
-  await expect(page.getByText(/Dashed pink outlines are user-supplied uploads \(E2E test pond/)).toBeVisible()
+  await expect(page.getByText(/Dashed light-grey outlines are user-supplied uploads \(E2E test pond/)).toBeVisible()
 
   // a bad file gets a plain reason
   await page.getByRole('link', { name: 'Manage uploads' }).click()

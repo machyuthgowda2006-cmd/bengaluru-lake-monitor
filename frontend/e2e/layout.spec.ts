@@ -9,7 +9,7 @@ for (const vp of WIDTHS) {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await open(page, route)
       const m = await page.evaluate(() => {
-        const panel = document.querySelector('.stage .panel') as HTMLElement
+        const panel = document.querySelector('.stage .panel, .stage .home') as HTMLElement
         return {
           docOverflow: document.documentElement.scrollWidth - window.innerWidth,
           panelOverflow: panel.scrollWidth - panel.clientWidth,
@@ -17,7 +17,7 @@ for (const vp of WIDTHS) {
           legendOverlap: (() => {
             const legend = document.querySelector('.legend')?.getBoundingClientRect()
             if (!legend) return 0
-            return Math.max(0, ...[...document.querySelectorAll('.stage > *')].map((el) => {
+            return Math.max(0, ...[...document.querySelectorAll('.stage__year, .stage__pages > .panel, .home .card, .home .hpanel')].map((el) => {
               const r = el.getBoundingClientRect()
               const w = Math.min(r.right, legend.right) - Math.max(r.left, legend.left)
               const h = Math.min(r.bottom, legend.bottom) - Math.max(r.top, legend.top)
