@@ -1,6 +1,6 @@
 // Motion preference: the OS setting (prefers-reduced-motion) unless the user overrides it in the app.
 // The choice is stored on this device and mirrored as a class on <html> for CSS.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 type Override = 'reduce' | 'full' | null
 const KEY = 'motion'
@@ -33,4 +33,16 @@ export function useMotionPreference() {
     setOverride(next)
   }
   return { reduced, setReduced }
+}
+
+/** True while motion is reduced (the OS setting or the app's override), for components outside the App tree's props. */
+export function useReducedMotionFlag(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const observer = new MutationObserver(onChange)
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+      return () => observer.disconnect()
+    },
+    () => document.documentElement.classList.contains('reduce-motion'),
+  )
 }

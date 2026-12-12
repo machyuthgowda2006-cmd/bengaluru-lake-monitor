@@ -1,8 +1,11 @@
 import { useApi, type Overview } from '../lib/api'
+import { useReducedMotionFlag } from '../lib/motion'
+import ShapeGrid from './bits/ShapeGrid'
 import { Loading } from './Status'
 
 export function OverviewPage() {
   const { data, error, loading } = useApi<Overview>('/api/overview')
+  const reduced = useReducedMotionFlag()
   return (
     // focusable so keyboard users can scroll it when it is taller than the screen (phones)
     <section className="panel" aria-labelledby="overview-h" tabIndex={0}>
@@ -12,6 +15,23 @@ export function OverviewPage() {
       {error && <p className="panel__note" role="alert">Data not available yet: {error}</p>}
       {data && (
         <>
+          <div className="stats-wrap">
+            {/* Decorative: a faint hexagon grid that lights up under the pointer; still when motion is reduced. */}
+            <ShapeGrid
+              className="stats-grid"
+              shape="hexagon"
+              cellSize={26}
+              direction="diagonal"
+              speed={reduced ? 0 : 0.15}
+              lineColor="rgba(67, 211, 230, 0.10)"
+              hoverColor="#43d3e6"
+              fillOpacity={0.08}
+              glow={0.2}
+              radius={1.2}
+              clickCascade={false}
+              intro={!reduced}
+              paused={reduced}
+            />
           <dl className="stats">
             <div>
               <dt>Lakes tracked</dt>
@@ -26,6 +46,7 @@ export function OverviewPage() {
               <dd className="data">{data.alerts_needing_check}</dd>
             </div>
           </dl>
+          </div>
           <p className="panel__note">
             U-Net (v2) alerts. The simpler v1 rules flag {data.alerts_rules_v1} on the same lakes.
           </p>

@@ -11,9 +11,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { CityMeta, LakeDetail } from '../../lib/api'
 import { useCyclones, type Storm } from '../../lib/cyclones'
 import { introCamera } from '../../lib/introCamera'
+import Crosshair from '../bits/Crosshair'
 import type { LiveKind } from '../../lib/liveLayers'
 import { useLiveLayers } from '../../lib/useLiveLayers'
-import { mapCommands, type MapCommand } from '../../lib/mapCommands'
+import { mapCommands, reportMapZoom, type MapCommand } from '../../lib/mapCommands'
 import { colourClassMap, mapStyle, BASEMAP, UNDER_LABELS } from '../../lib/mapStyle'
 import { freePadding, MAP_FOV, poseToMapView } from '../../lib/mapView'
 import { useUploads } from '../../lib/uploads'
@@ -144,6 +145,8 @@ export default function GeoMap(props: Props) {
       setReady(true)
     })
     mapRef.current = map
+    // Tell the panel's zoom field where the map is after every zoom (wheel, pinch, buttons or the field).
+    map.on('zoomend', () => reportMapZoom(map.getZoom()))
     return () => {
       mapRef.current = null
       map.remove()
@@ -202,8 +205,18 @@ export default function GeoMap(props: Props) {
         })
       else fly(latest.current.selected, FLY_MS * 0.6)
     }
+    // The panel's zoom field asks for an exact zoom level; it moves in small steps, so no easing.
+    const onZoomTo = (e: Event) => {
+      const map = mapRef.current
+      if (!map || latest.current.handoff) return
+      map.jumpTo({ zoom: (e as CustomEvent<number>).detail })
+    }
     mapCommands.addEventListener('command', on)
-    return () => mapCommands.removeEventListener('command', on)
+    mapCommands.addEventListener('zoomTo', onZoomTo)
+    return () => {
+      mapCommands.removeEventListener('command', on)
+      mapCommands.removeEventListener('zoomTo', onZoomTo)
+    }
   }, [])
 
   // The year's satellite image and class colours.
@@ -332,12 +345,27 @@ export default function GeoMap(props: Props) {
 
   // The map is hidden from assistive tech: its content is in the panels. Its credit line is in the legend.
   return (
-    <div
-      ref={box}
-      className={`geomap ${ready && !handoff ? 'is-shown' : ''} ${handoff ? 'is-following' : ''}`}
-      aria-hidden="true"
-      data-testid="street-map"
-    />
+    <>
+      <div
+        ref={box}
+        className={`geomap ${ready && !handoff ? 'is-shown' : ''} ${handoff ? 'is-following' : ''}`}
+        aria-hidden="true"
+        data-testid="street-map"
+      />
+      {/* Pointer crosshair over the map only (under the panels); frames a lake's name label when pointed at. */}
+      {ready && !handoff && (
+        <Crosshair
+          containerRef={box}
+          color="#43d3e6"
+          opacity={0.55}
+          showCoordinates={false}
+          targetSelector=".maplabel"
+          smoothing={reducedMotion ? 0 : 0.25}
+          clickPulse={!reducedMotion}
+          style={{ zIndex: 1 }}
+        />
+      )}
+    </>
   )
 }
 

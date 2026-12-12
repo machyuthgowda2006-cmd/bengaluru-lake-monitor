@@ -444,3 +444,28 @@ a.btn--primary { color: var(--abyss); }
 .livewx__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); list-style: none; margin: var(--space-2) 0; padding: 0; font-size: 0.8rem; }
 .livewx__key li { display: inline-flex; align-items: center; }
 .livewx__credit { font-size: 0.75rem; margin: var(--space-1) 0 0; }
+
+/* Overview: faint hexagon grid behind the headline numbers (decorative, ShapeGrid from React Bits) */
+.stats-wrap { position: relative; isolation: isolate; margin: 0 calc(-1 * var(--space-2)); padding: var(--space-2); }
+.stats-wrap .stats-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* Map page: sphere of lake pictures (InfiniteMenu from React Bits) */
+.plates { margin: var(--space-3) 0; }
+.plates .infinite-menu { height: 300px; border: 1px solid var(--rule); border-radius: 4px; background: var(--abyss); }
+.plates .infinite-menu__title { font-family: var(--font-display); letter-spacing: 0.02em; }
+.plates figcaption { margin-top: var(--space-2); }
+
+/* JellyRadio inside a panel: keep a little room for the jelly swell, but never wider than the panel */
+.panel .jelly-radio { --jr-pad-x: 4px; max-width: 100%; flex-wrap: wrap; }
+
+/* Alerts list: each alert sits in a SwipeRow (React Bits). Alerts are taller than the component's fixed row, so the
+   row takes its content's height; the alert keeps its own box, border and padding. */
+.alertlist .swipe-row,
+.alertlist .swipe-row__clip { height: auto; }
+.alertlist .swipe-row__surface { display: block; padding: 0; }
+.alertlist .swipe-row__surface .alertlist__item { background: var(--hull); }
+.alertlist .swipe-row__action { font-family: var(--font-body, inherit); }
+
+/* Time-lapse lake picture in a RefineFrame (React Bits): the frame fills the panel and keeps the lake's shape */
+.tl__frame { width: 100%; border: 1px solid var(--rule); }
+.tl__frame .refine-frame__chip { font-family: var(--font-mono, monospace); }

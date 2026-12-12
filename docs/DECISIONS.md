@@ -148,3 +148,30 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   cloud key is described in words, not numbers, because GIBS's capabilities do not link a colour map for this layer.
   IMERG satellite rain was considered and dropped: GIBS serves it only in EPSG:4326, which MapLibre cannot draw.
   If the app is ever hosted for city teams, RainViewer's "educational use" limit needs their written permission.
+- D56: Six React Bits components (reactbits.dev, by David Haz; MIT + Commons Clause, which allows use in this
+  project but not selling the components themselves) were added on the owner's request, each where it does a real
+  job, converted to TypeScript in `frontend/src/components/bits/` with a credit line: Crosshair over the 3D map only
+  (snaps to lake labels), ShapeGrid as a faint hexagon grid behind the Overview figures, RubberSegment as the Alerts
+  "Method" switch, JellyRadio as the Time-lapse "Speed" switch, ScrubField as the map's "Zoom" field (replaces the
+  Zoom in / Zoom out buttons: drag, type a level, or arrow keys, 8–16; the map reports its zoom back after any zoom),
+  and InfiniteMenu as a sphere of each lake's newest real Sentinel-2 picture on the 3D map panel (picked from the
+  lake's U-Net scenes; a lake with none is left out; the plain lake list stays for keyboard and screen readers).
+  New dependency: `motion` 15.0.2 (MIT, exact version, 0 audit findings), needed by RubberSegment, JellyRadio and
+  ScrubField. `@hugeicons/*` was not added: the few icons are inline SVG. Every component respects reduced motion
+  (static grid, no autoplay, no swell) and the project's colour tokens replace the library's defaults. Not placed
+  yet, waiting on the owner: BranchedMenu, FlipCard, CardSwap, BorderGlow, GooeyNav,
+  MagicBento. Unused copies would be dead code, and some defaults conflict with project rules (CardSwap loads Unsplash
+  pictures, which breaks offline use; MagicBento's sample cards show made-up figures; BranchedMenu would replace the
+  main navigation; GooeyNav and InfiniteMenu each add a WebGL context to a laptop already drawing the 3D map).
+- D57: Two more React Bits components, on the owner's yes. SwipeRow wraps each alert: swiping it left (or focusing
+  "Hide options" and pressing ←, then Hide) hides it on the Alerts page until you leave the page or press "Show
+  hidden alerts". Hiding never changes, reviews or closes an alert, and the count says how many are hidden. Changed
+  from the published component: a press that starts on a button, link or form field in the row goes to that
+  control instead of starting a drag (alerts hold real review controls); the row takes its content's height; the
+  Hide colour is neutral grey, not the map's "dry ground" orange. RefineFrame shows the Time-lapse lake picture
+  sharpening from coarse pixels once it has loaded, labelled Loading / Loaded / Could not load (not the library's
+  "Generating", since nothing is generated). Its box keeps each lake's own picture shape (sizes differ by lake,
+  174×234 to 918×496), learnt from the first picture. Changed from the published component: an `alt` prop names the
+  picture; only a failure is announced to screen readers; its animation handle is reset on unmount, without which
+  React's development double-mount left the picture blank (found in the browser).
+

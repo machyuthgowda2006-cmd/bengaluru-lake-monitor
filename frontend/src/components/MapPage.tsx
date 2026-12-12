@@ -1,7 +1,11 @@
 // 3D map page: the lake list mirrors the map. Picking a lake here or on the map flies the camera to it.
+import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { LakeDetail } from '../lib/api'
-import { sendMapCommand } from '../lib/mapCommands'
+import { sendMapCommand, sendZoomTo, useMapZoom, ZOOM_RANGE } from '../lib/mapCommands'
+import { useLakePictures } from '../lib/useLakePictures'
+import InfiniteMenu from './bits/InfiniteMenu'
+import ScrubField from './bits/ScrubField'
 import { useSelectedLake } from '../lib/selection'
 import { useUploads } from '../lib/uploads'
 import { LiveWeatherLayers } from './LiveWeatherLayers'
@@ -13,6 +17,12 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
   const sorted = [...lakes].sort((a, b) => a.name.localeCompare(b.name))
   const current = lakes.find((lk) => lk.lake_id === selected)
   const uploads = useUploads().data ?? []
+  const zoom = useMapZoom()
+  const pictures = useLakePictures(lakes)
+  const plates = useMemo(
+    () => pictures.map((p) => ({ image: p.url, title: p.name, description: `Sentinel-2 picture, ${p.date}` })),
+    [pictures],
+  )
 
   return (
     <section className="panel panel--scroll" aria-labelledby="map-h">
@@ -45,14 +55,47 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
         </p>
       )}
       <div className="mapctl" role="group" aria-label="Map view">
-        <button className="btn" onClick={() => sendMapCommand('zoomIn')}>Zoom in</button>
-        <button className="btn" onClick={() => sendMapCommand('zoomOut')}>Zoom out</button>
+        {/* Drag sideways to zoom, click to type a level, or use the arrow keys (Shift for bigger steps). */}
+        <ScrubField
+          label="Zoom"
+          suffix=""
+          value={zoom ?? ZOOM_RANGE.min}
+          min={ZOOM_RANGE.min}
+          max={ZOOM_RANGE.max}
+          step={0.1}
+          sensitivity={4}
+          coarseMultiplier={10}
+          rubberReach={4}
+          showDelta
+          accent="#43d3e6"
+          chipColor="#0a1628"
+          size="lg"
+          disabled={zoom === null}
+          onChange={sendZoomTo}
+        />
         <button className="btn" onClick={() => sendMapCommand('reset')}>
           {current ? `Re-centre on ${current.name}` : 'Reset view'}
         </button>
         <button className="btn" onClick={() => sendMapCommand('cyclones')}>Show cyclones</button>
       </div>
       <LiveWeatherLayers />
+      {plates.length > 0 && (
+        <figure className="plates">
+          {/* Each lake's newest real satellite picture. Drag to spin; press a tile or its arrow to fly there.
+              The plain list below does the same for keyboard and screen-reader users. */}
+          <InfiniteMenu
+            items={plates}
+            count={60}
+            autoplay={0}
+            grayscale
+            dim={0.55}
+            accentColor="#43d3e6"
+            ariaLabel="Lake pictures: drag or use arrow keys to turn, Enter to show the lake"
+            onItemClick={(_, i) => setSelected(pictures[i].lakeId)}
+          />
+          <figcaption className="panel__note">Newest Sentinel-2 picture of each lake. Press one to fly to it.</figcaption>
+        </figure>
+      )}
       <ul className="lakelist" aria-label="Lakes">
         {sorted.map((lk) => (
           <li key={lk.lake_id}>

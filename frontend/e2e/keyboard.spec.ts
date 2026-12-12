@@ -25,13 +25,14 @@ test('year bar: arrow keys move the checked year and the focus', async ({ page }
   await expect(group.getByRole('radio', { checked: true })).toHaveText('2017')
 })
 
-test('every control on the map page is a real, named button', async ({ page }) => {
+test('every control on the map page is a real, named control', async ({ page }) => {
   await open(page, '/map')
-  for (const name of ['Zoom in', 'Zoom out', /Re-centre|Reset view/]) {
-    await expect(page.getByRole('button', { name })).toBeVisible()
-  }
-  await page.getByRole('button', { name: 'Zoom in' }).press('Enter') // must not throw or move focus away
-  await expect(page.getByRole('button', { name: 'Zoom in' })).toBeFocused()
+  await expect(page.getByRole('button', { name: /Re-centre|Reset view/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show cyclones' })).toBeVisible()
+  const zoom = page.getByRole('spinbutton', { name: 'Zoom' }) // keyboard-reachable zoom: arrows step it
+  await expect(zoom).toBeEnabled({ timeout: 15_000 })
+  await zoom.press('ArrowUp') // must not throw or move focus away
+  await expect(zoom).toBeFocused()
 })
 
 test('"View larger" dialog traps focus, closes on Esc and returns focus', async ({ page }) => {

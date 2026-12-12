@@ -184,3 +184,19 @@ says it needs internet. Checked live once: radar picture 7 min old, cloud pictur
 storm clouds over the Bay of Bengal and Arabian Sea, clear over Bengaluru. Found and fixed live: GIBS's newest time
 had missing tiles near the city, so a time is now used only when the city's tiles all exist (D55). Tests: unit 20,
 browser 156/156 (production build), lint 0 errors (24 warnings, unchanged). Backend unchanged (124 tests, not rerun).
+
+## React Bits components (2026-12-12)
+Six React Bits components placed (D56): Crosshair on the 3D map, ShapeGrid behind the Overview figures, RubberSegment
+(Alerts Method), JellyRadio (Time-lapse Speed), ScrubField (map Zoom, replacing the two zoom buttons) and InfiniteMenu
+(sphere of each lake's newest real Sentinel-2 picture, 16 lakes, click to fly there). Added `motion` 15.0.2. Checked
+in the browser: zoom field moves the map (9.5 → 10.5 with Shift+↑), picture click selects the lake, both switches
+keep one Tab stop with arrow keys, no console errors. Found and fixed: the Speed switch stuck 2 px out of the panel at
+320 px wide. Tests: unit 23 (3 new, newest-picture choice), browser 156/156 (production build; 2 zoom tests rewritten
+for the new field), lint 0 errors (24 warnings, unchanged).
+Then SwipeRow on the alerts (hide while working through the list, never changes an alert) and RefineFrame on the
+Time-lapse lake picture (D57). Checked in the browser: short drag opens Hide, long swipe hides, the alert's own
+buttons still work, count shows "N hidden for now"; picture sharpens with motion on and shows at once with reduced
+motion. Found and fixed: RefineFrame stayed blank after React's development double-mount. Tests: browser 157 passed
+in the full run plus the new picture test after fixing its address (2 new tests), unit 23, lint 0 errors (24
+warnings, unchanged). Not placed, waiting on the owner: BranchedMenu, FlipCard, CardSwap, BorderGlow, GooeyNav,
+MagicBento.

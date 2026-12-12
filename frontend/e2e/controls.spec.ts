@@ -107,18 +107,24 @@ test('time-lapse: steps years, speed radio works, pauses', async ({ page }) => {
   await expect(checked).toHaveText(stopped!)
 })
 
-test('map page: zoom buttons move the camera and re-centre restores it', async ({ page }) => {
+test('map page: the zoom field moves the camera and re-centre restores it', async ({ page }) => {
   await open(page, '/map')
+  const zoom = page.getByRole('spinbutton', { name: 'Zoom' })
+  await expect(zoom).toBeEnabled({ timeout: 15_000 }) // enabled once the map reports its first zoom
   await page.waitForTimeout(2500) // let the opening flight to the lake settle
-  const shot = () => page.locator('canvas').screenshot()
+  const shot = () => page.getByTestId('street-map').locator('canvas').screenshot()
   const start = await shot()
-  await page.getByRole('button', { name: 'Zoom in' }).click()
+  const before = Number(await zoom.getAttribute('aria-valuenow'))
+  await zoom.focus()
+  await page.keyboard.press('Shift+ArrowUp') // Shift = 10 steps of 0.1, one whole zoom level
+  await expect(zoom).toHaveAttribute('aria-valuenow', String(Math.round((before + 1) * 10) / 10))
   await page.waitForTimeout(900)
   expect(Buffer.compare(await shot(), start)).not.toBe(0)
+  await zoom.fill('9')
+  await zoom.press('Enter')
+  await expect(zoom).toHaveAttribute('aria-valuenow', '9')
   await page.getByRole('button', { name: /Re-centre/ }).click()
   await page.waitForTimeout(1600)
-  await page.getByRole('button', { name: 'Zoom out' }).click()
-  await page.waitForTimeout(900)
 })
 
 test('"View larger" closes on a backdrop click and on the Close button', async ({ page }) => {
@@ -143,4 +149,29 @@ test('intro: plays for a first visit, Skip ends it and lands on the dashboard', 
   await expect(skip).toBeHidden()
   await expect(page.locator('.stage .panel').first()).toBeVisible()
   expect(await page.evaluate(() => sessionStorage.getItem('introSeen'))).toBe('1')
+})
+
+test('alerts: hiding one only hides it here, and "Show hidden alerts" brings it back', async ({ page }) => {
+  await open(page, '/alerts')
+  const items = page.locator('.alertlist__item')
+  const count = page.locator('.panel__note[aria-live]')
+  const before = await items.count()
+  expect(before).toBeGreaterThan(1)
+  const first = await items.first().locator('.alertlist__head').textContent()
+  // keyboard path: the row's "Hide options" button opens the drawer with ←, then the Hide button folds the row
+  await page.getByRole('button', { name: 'Hide options' }).first().focus()
+  await page.keyboard.press('ArrowLeft')
+  await page.getByRole('button', { name: 'Hide', exact: true }).first().press('Enter')
+  await expect(items).toHaveCount(before - 1)
+  await expect(count).toContainText('1 hidden for now')
+  await page.getByRole('button', { name: 'Show hidden alerts' }).click()
+  await expect(items).toHaveCount(before)
+  await expect(items.first().locator('.alertlist__head')).toHaveText(first!)
+})
+
+test('time-lapse: the lake picture loads into its frame and keeps its description', async ({ page }) => {
+  await open(page, '/timelapse') // the helper opens it with ?lake=bellandur
+  const frame = page.locator('.tl__frame')
+  await expect(frame).toHaveAttribute('data-status', 'complete', { timeout: 10_000 })
+  await expect(page.getByRole('img', { name: /True-colour image of Bellandur, \d{4}-\d{2}-\d{2}/ })).toBeVisible()
 })
