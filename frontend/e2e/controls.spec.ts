@@ -175,3 +175,16 @@ test('time-lapse: the lake picture loads into its frame and keeps its descriptio
   await expect(frame).toHaveAttribute('data-status', 'complete', { timeout: 10_000 })
   await expect(page.getByRole('img', { name: /True-colour image of Bellandur, \d{4}-\d{2}-\d{2}/ })).toBeVisible()
 })
+
+test('overview: the explore cards are links with the same figures as the page, and open their page', async ({ page }) => {
+  await open(page, '/overview')
+  const cards = page.getByRole('navigation', { name: 'Explore' }).getByRole('link')
+  await expect(cards).toHaveCount(5)
+  const alerts = (await page.locator('.stats dt', { hasText: 'Alerts to check' }).locator('+ dd').textContent())!.trim()
+  const lakes = (await page.locator('.stats dt', { hasText: 'Lakes tracked' }).locator('+ dd').textContent())!.trim()
+  await expect(cards.filter({ hasText: 'Alerts' })).toContainText(`${alerts} lead`)
+  await expect(cards.filter({ hasText: '3D map' })).toContainText(`${lakes} lakes on the map`)
+  await cards.filter({ hasText: 'Alerts' }).click()
+  await expect(page).toHaveURL(/\/alerts\?lake=bellandur/)
+  await expect(page.getByRole('heading', { name: 'Changes that held for two years' })).toBeVisible()
+})

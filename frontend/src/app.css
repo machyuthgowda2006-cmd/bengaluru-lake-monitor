@@ -464,8 +464,14 @@ a.btn--primary { color: var(--abyss); }
 .alertlist .swipe-row__clip { height: auto; }
 .alertlist .swipe-row__surface { display: block; padding: 0; }
 .alertlist .swipe-row__surface .alertlist__item { background: var(--hull); }
-.alertlist .swipe-row__action { font-family: var(--font-body, inherit); }
+.alertlist .swipe-row__action { font-family: var(--font-body); }
 
 /* Time-lapse lake picture in a RefineFrame (React Bits): the frame fills the panel and keeps the lake's shape */
 .tl__frame { width: 100%; border: 1px solid var(--rule); }
-.tl__frame .refine-frame__chip { font-family: var(--font-mono, monospace); }
+.tl__frame .refine-frame__chip { font-family: var(--font-data); }
+
+/* Overview "where next" cards (MagicBento from React Bits), in the project's type */
+.overview-cards { margin-top: var(--space-4); }
+.overview-cards .magic-bento__title { font-family: var(--font-display); font-size: var(--step-1, 1.15rem); letter-spacing: 0.01em; }
+.overview-cards .magic-bento__header { font-family: var(--font-data); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }
+.overview-cards .magic-bento__description { font-size: var(--step--1); }

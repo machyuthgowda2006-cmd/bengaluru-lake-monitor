@@ -159,8 +159,8 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   New dependency: `motion` 15.0.2 (MIT, exact version, 0 audit findings), needed by RubberSegment, JellyRadio and
   ScrubField. `@hugeicons/*` was not added: the few icons are inline SVG. Every component respects reduced motion
   (static grid, no autoplay, no swell) and the project's colour tokens replace the library's defaults. Not placed
-  yet, waiting on the owner: BranchedMenu, FlipCard, CardSwap, BorderGlow, GooeyNav,
-  MagicBento. Unused copies would be dead code, and some defaults conflict with project rules (CardSwap loads Unsplash
+  yet, waiting on the owner: BranchedMenu, FlipCard, CardSwap, BorderGlow, GooeyNav
+  (MagicBento placed later, D58). Unused copies would be dead code, and some defaults conflict with project rules (CardSwap loads Unsplash
   pictures, which breaks offline use; MagicBento's sample cards show made-up figures; BranchedMenu would replace the
   main navigation; GooeyNav and InfiniteMenu each add a WebGL context to a laptop already drawing the 3D map).
 - D57: Two more React Bits components, on the owner's yes. SwipeRow wraps each alert: swiping it left (or focusing
@@ -174,4 +174,12 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   174×234 to 918×496), learnt from the first picture. Changed from the published component: an `alt` prop names the
   picture; only a failure is announced to screen readers; its animation handle is reset on unmount, without which
   React's development double-mount left the picture blank (found in the browser).
+- D58: MagicBento (React Bits) as "Explore" cards at the foot of the Overview page, on the owner's request: five
+  real links (Alerts, 3D map, Time-lapse, Satellite images, Rain), each with a figure taken from /api/overview or
+  /api/city (leads to check and the lakes they are on, lakes tracked, dry seasons, scenes) and the real Sentinel-2
+  city picture the map already loads. The library's built-in sample cards and artwork were not copied: they show
+  made-up figures ("$48.2k", "+18%"), invented people and other companies' logos, which this project must not show;
+  their CSS and replay code went with them. Plain clicks stay in the app (router navigation, query kept); Ctrl,
+  Shift or middle clicks open the link normally. Project colours and type replace the library's; with reduced motion
+  there is no entrance, click ring, tilt or specks (the cursor light stays, as it does not move anything).
 

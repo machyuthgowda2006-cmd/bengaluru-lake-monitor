@@ -200,3 +200,12 @@ motion. Found and fixed: RefineFrame stayed blank after React's development doub
 in the full run plus the new picture test after fixing its address (2 new tests), unit 23, lint 0 errors (24
 warnings, unchanged). Not placed, waiting on the owner: BranchedMenu, FlipCard, CardSwap, BorderGlow, GooeyNav,
 MagicBento.
+
+## Overview explore cards (2026-12-12)
+MagicBento (React Bits) added to the Overview page as five "Explore" links with real figures only (D58): 7 leads to
+check on Bellandur, Doddanekundi, Hoodi and Varthur; 16 lakes on the map over the 2025-02-16 Sentinel-2 picture; 9
+dry seasons; 18 scenes; rain radar. The library's sample cards (made-up figures, people and logos) were not copied.
+Checked in the browser: figures match the page, cursor glow works, a click opens the page without reloading. Tests:
+browser 159/159 (production build, 1 new), unit 23, lint 0 errors (24 warnings, unchanged). A React Bits Pro
+component (`@reactbits-pro/features-19`) was not added: it needs a paid licence and a shadcn/Tailwind setup this
+project does not use; the owner chose to skip it.

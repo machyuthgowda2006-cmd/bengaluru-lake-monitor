@@ -1,6 +1,7 @@
 import { useApi, type Overview } from '../lib/api'
 import { useReducedMotionFlag } from '../lib/motion'
 import ShapeGrid from './bits/ShapeGrid'
+import { OverviewCards } from './OverviewCards'
 import { Loading } from './Status'
 
 export function OverviewPage() {
@@ -55,6 +56,7 @@ export function OverviewPage() {
             the ground, not proof of encroachment: drained or dry beds can also mean desilting or restoration.
           </p>
           <p className="panel__note">No alert: {data.steady_lakes.join(', ')}.</p>
+          <OverviewCards data={data} reduced={reduced} />
         </>
       )}
     </section>
