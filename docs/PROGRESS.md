@@ -209,3 +209,11 @@ Checked in the browser: figures match the page, cursor glow works, a click opens
 browser 159/159 (production build, 1 new), unit 23, lint 0 errors (24 warnings, unchanged). A React Bits Pro
 component (`@reactbits-pro/features-19`) was not added: it needs a paid licence and a shadcn/Tailwind setup this
 project does not use; the owner chose to skip it.
+
+## BorderGlow on the Overview cards (2026-12-12)
+BorderGlow (React Bits) wraps each Overview Explore card (D59): the edge nearest the pointer lights cyan, blue and
+green; MagicBento's own edge glow is off on these cards. Checked in the browser: glow follows the pointer, a click at
+the glowing edge still opens the page, keyboard focus ring kept, no console errors. Also found: an "Alerts not
+available: HTTP 502" report was the web dev server running without the API server (stopped for a test run);
+starting the API fixed it, no code change. Tests: browser 159/159 (production build), unit 23, lint 0 errors (24
+warnings, unchanged).

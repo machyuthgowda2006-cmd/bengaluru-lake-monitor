@@ -51,6 +51,8 @@ export interface MagicBentoProps {
   intro?: boolean
   disableAnimations?: boolean
   onItemClick?: (item: MagicBentoItem, index: number) => void
+  /** Wraps each card inside its grid cell, e.g. in an outer border effect (added for this project). */
+  wrapCard?: (card: ReactNode, item: MagicBentoItem, index: number) => ReactNode
   className?: string
   style?: CSSProperties
 }
@@ -153,6 +155,7 @@ export default function MagicBento({
   intro = true,
   disableAnimations = false,
   onItemClick,
+  wrapCard,
   className = '',
   style,
 }: MagicBentoProps) {
@@ -709,19 +712,7 @@ export default function MagicBento({
           </>
         )
 
-        return (
-          <div
-            key={entry.id ?? index}
-            ref={(element) => {
-              cellRefs.current[index] = element
-            }}
-            className="magic-bento__cell"
-            style={{
-              gridColumn: `span ${Math.min(span, Math.max(1, Math.round(entry.colSpan ?? 1)))}`,
-              gridRow: `span ${Math.max(1, Math.round(entry.rowSpan ?? 1))}`,
-            }}
-          >
-            {entry.href ? (
+        const cardEl = entry.href ? (
               <a ref={setCard} {...shared} href={entry.href} target={entry.target} rel={entry.rel}>
                 {body}
               </a>
@@ -735,7 +726,21 @@ export default function MagicBento({
               >
                 {body}
               </div>
-            )}
+            )
+
+        return (
+          <div
+            key={entry.id ?? index}
+            ref={(element) => {
+              cellRefs.current[index] = element
+            }}
+            className="magic-bento__cell"
+            style={{
+              gridColumn: `span ${Math.min(span, Math.max(1, Math.round(entry.colSpan ?? 1)))}`,
+              gridRow: `span ${Math.max(1, Math.round(entry.rowSpan ?? 1))}`,
+            }}
+          >
+            {wrapCard ? wrapCard(cardEl, entry, index) : cardEl}
           </div>
         )
       })}

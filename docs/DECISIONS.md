@@ -159,8 +159,8 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   New dependency: `motion` 15.0.2 (MIT, exact version, 0 audit findings), needed by RubberSegment, JellyRadio and
   ScrubField. `@hugeicons/*` was not added: the few icons are inline SVG. Every component respects reduced motion
   (static grid, no autoplay, no swell) and the project's colour tokens replace the library's defaults. Not placed
-  yet, waiting on the owner: BranchedMenu, FlipCard, CardSwap, BorderGlow, GooeyNav
-  (MagicBento placed later, D58). Unused copies would be dead code, and some defaults conflict with project rules (CardSwap loads Unsplash
+  yet, waiting on the owner: BranchedMenu, FlipCard, CardSwap, GooeyNav (MagicBento and
+  BorderGlow placed later, D58 and D59). Unused copies would be dead code, and some defaults conflict with project rules (CardSwap loads Unsplash
   pictures, which breaks offline use; MagicBento's sample cards show made-up figures; BranchedMenu would replace the
   main navigation; GooeyNav and InfiniteMenu each add a WebGL context to a laptop already drawing the 3D map).
 - D57: Two more React Bits components, on the owner's yes. SwipeRow wraps each alert: swiping it left (or focusing
@@ -182,4 +182,12 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   their CSS and replay code went with them. Plain clicks stay in the app (router navigation, query kept); Ctrl,
   Shift or middle clicks open the link normally. Project colours and type replace the library's; with reduced motion
   there is no entrance, click ring, tilt or specks (the cursor light stays, as it does not move anything).
+- D59: BorderGlow (React Bits) around each Overview Explore card, on the owner's request: the edge nearest the
+  pointer lights in the project's cyan, water blue and vegetation green. MagicBento cards clip anything outside
+  them, so BorderGlow wraps each card from outside through a small `wrapCard` option added to our MagicBento copy,
+  and MagicBento's own edge glow is turned off on these cards so there is one edge effect, not two (its soft
+  cursor light inside the card stays). Two layout changes from the published CSS, both in app.css: the card sits
+  1px inside BorderGlow so its coloured ring shows, and the glow layer is drawn above the card (it never takes
+  clicks). The keyboard focus ring on the cards is kept. No intro sweep (`animated` off), so nothing moves unless
+  the pointer is near a card.
 

@@ -3,6 +3,7 @@
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useApi, type CityMeta, type Overview } from '../lib/api'
+import BorderGlow from './bits/BorderGlow'
 import MagicBento, { type MagicBentoItem } from './bits/MagicBento'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -77,6 +78,24 @@ export function OverviewCards({ data, reduced }: { data: Overview; reduced: bool
         radius={6}
         glowColor="#43d3e6"
         spotlightRadius={260}
+        // BorderGlow (below) lights each card's edge toward the pointer, so MagicBento's own edge glow is off.
+        enableBorderGlow={false}
+        wrapCard={(cardEl) => (
+          <BorderGlow
+            className="overview-cards__glow"
+            backgroundColor="#0a1628"
+            borderRadius={6}
+            glowColor="187 77 65"
+            glowRadius={18}
+            glowIntensity={0.9}
+            edgeSensitivity={30}
+            coneSpread={25}
+            colors={['#43d3e6', '#2f80e0', '#5dbb6c']}
+            fillOpacity={0.35}
+          >
+            {cardEl}
+          </BorderGlow>
+        )}
         clickEffect={!reduced}
         intro={!reduced}
         disableAnimations={reduced}

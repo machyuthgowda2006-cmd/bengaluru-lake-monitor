@@ -475,3 +475,9 @@ a.btn--primary { color: var(--abyss); }
 .overview-cards .magic-bento__title { font-family: var(--font-display); font-size: var(--step-1, 1.15rem); letter-spacing: 0.01em; }
 .overview-cards .magic-bento__header { font-family: var(--font-data); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }
 .overview-cards .magic-bento__description { font-size: var(--step--1); }
+/* BorderGlow around each Overview card: fills the grid cell; the card inside keeps its own corners and focus ring */
+.overview-cards__glow { height: 100%; border-color: var(--rule); box-shadow: none; }
+.overview-cards__glow > .border-glow-inner { height: 100%; overflow: visible; padding: 1px; }
+.overview-cards__glow > .edge-light { z-index: 2; } /* glow over the card's edge; it never takes clicks */
+.overview-cards .magic-bento__card:not(:focus-visible) { box-shadow: none; }
+.overview-cards .magic-bento__card:focus-visible { box-shadow: 0 0 0 2px var(--signal); }
