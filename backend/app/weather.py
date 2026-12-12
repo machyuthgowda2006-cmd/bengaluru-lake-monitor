@@ -1,4 +1,4 @@
-"""Rain forecasts for each lake from Open-Meteo, kept in a local cache (add-on B1).
+"""Rain forecasts and current conditions for each lake from Open-Meteo, kept in a local cache (add-on B1).
 
 The only code in the app that uses the internet, and only when an analyst asks for a refresh. Every
 read comes from the cache file, so the app keeps working offline and always says how old the forecast is.
@@ -27,6 +27,21 @@ FORECAST_DAYS = 3
 TIMEOUT_S = 10
 CURRENT_FOR_HOURS = 3        # older than this, the forecast is shown as a saved copy, never as current
 MIN_REFRESH_MINUTES = 10     # the free API asks for fair use; a newer forecast is not fetched again
+CONDITIONS_NOW_MINUTES = 60  # current conditions older than this are shown as "at <time>", never as "now"
+
+# Current conditions, fetched in the same request as the forecast (Open-Meteo: 15-minutely model data).
+CURRENT_VARS = ("temperature_2m", "relative_humidity_2m", "apparent_temperature", "precipitation", "weather_code",
+                "cloud_cover", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m")
+EXPECTED_UNITS = {"temperature_2m": "°C", "apparent_temperature": "°C", "precipitation": "mm",
+                  "wind_speed_10m": "km/h", "wind_gusts_10m": "km/h"}
+# WMO weather codes as Open-Meteo's documentation names them.
+WMO_TEXT = {0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Depositing rime fog",
+            51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle", 56: "Light freezing drizzle",
+            57: "Dense freezing drizzle", 61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+            66: "Light freezing rain", 67: "Heavy freezing rain", 71: "Slight snowfall", 73: "Moderate snowfall",
+            75: "Heavy snowfall", 77: "Snow grains", 80: "Slight rain showers", 81: "Moderate rain showers",
+            82: "Violent rain showers", 85: "Slight snow showers", 86: "Heavy snow showers", 95: "Thunderstorm",
+            96: "Thunderstorm with slight hail", 97: "Heavy thunderstorm", 99: "Thunderstorm with heavy hail"}
 
 # IMD 24-hour rainfall terms (Standard Operating Procedure, Weather Forecasting and Warning, 2021).
 # Only the bands from "heavy" up are used: those are the ones IMD issues heavy-rainfall warnings for.
@@ -63,6 +78,7 @@ def fetch(lakes: list[dict], get: Callable[..., httpx.Response] | None = None, n
         "latitude": ",".join(f"{l['lat']:.4f}" for l in lakes),
         "longitude": ",".join(f"{l['lon']:.4f}" for l in lakes),
         "daily": "precipitation_sum,precipitation_probability_max",
+        "current": ",".join(CURRENT_VARS),
         "timezone": "Asia/Kolkata",
         "forecast_days": FORECAST_DAYS,
     }
@@ -108,6 +124,33 @@ def _lake_forecast(lake: dict, place: dict) -> dict:
         "grid_lat": place.get("latitude"),
         "grid_lon": place.get("longitude"),
         "days": days,
+        "now": _conditions(lake, place),
+    }
+
+
+def _conditions(lake: dict, place: dict) -> dict:
+    """Current conditions at the lake's grid point. `time` is when the values are valid, in India time."""
+    try:
+        cur, units = place["current"], place["current_units"]
+        values = {v: cur[v] for v in CURRENT_VARS}
+        when = cur["time"]
+    except (KeyError, TypeError) as e:
+        raise ForecastError(f"Open-Meteo's reply for {lake['name']} is missing current conditions ({e}).") from None
+    for var, unit in EXPECTED_UNITS.items():
+        if units.get(var) != unit:
+            raise ForecastError(f"Open-Meteo sent {var} in {units.get(var)!r}, expected {unit}.")
+    code = values["weather_code"]
+    return {
+        "time": f"{when}+05:30",  # the request asks for Asia/Kolkata, and Open-Meteo gives local time without offset
+        "condition": WMO_TEXT.get(code, f"Weather code {code}") if code is not None else None,
+        "temp_c": values["temperature_2m"],
+        "feels_c": values["apparent_temperature"],
+        "humidity_pct": values["relative_humidity_2m"],
+        "rain_mm": values["precipitation"],
+        "cloud_pct": values["cloud_cover"],
+        "wind_kmh": values["wind_speed_10m"],
+        "wind_from_deg": values["wind_direction_10m"],
+        "gust_kmh": values["wind_gusts_10m"],
     }
 
 
@@ -140,9 +183,11 @@ def view(forecast: dict | None, now: datetime | None = None) -> dict:
         "imd_reference": IMD_REFERENCE,
         "official_sources": OFFICIAL_SOURCES,
         "current_for_hours": CURRENT_FOR_HOURS,
+        "conditions_now_minutes": CONDITIONS_NOW_MINUTES,
     }
     if forecast is None:
-        return {**base, "forecast": None, "age_minutes": None, "is_current": False, "advisories": []}
+        return {**base, "forecast": None, "age_minutes": None, "is_current": False, "conditions_are_now": False,
+                "advisories": []}
     age = age_minutes(forecast, now)
     advisories = []
     for lake in forecast["lakes"]:
@@ -152,4 +197,4 @@ def view(forecast: dict | None, now: datetime | None = None) -> dict:
                 advisories.append({"lake_id": lake["lake_id"], "name": lake["name"], "date": day["date"],
                                    "rain_mm": day["rain_mm"], "chance_pct": day["chance_pct"], "category": category})
     return {**base, "forecast": forecast, "age_minutes": age, "is_current": age <= CURRENT_FOR_HOURS * 60,
-            "advisories": advisories}
+            "conditions_are_now": age <= CONDITIONS_NOW_MINUTES, "advisories": advisories}

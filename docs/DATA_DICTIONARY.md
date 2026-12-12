@@ -33,7 +33,15 @@ python pipeline/verify_data.py     # must print PASSED
 `weather_forecast.json` (B1): the last Open-Meteo forecast. `fetched_at` (UTC), `source`, `source_url`, `licence`,
 `timezone` (Asia/Kolkata), `lakes[]` with `lake_id`, `name`, `grid_lat`/`grid_lon` (the model grid point used) and
 `days[]` of `date`, `rain_mm` (calendar-day total, mm), `chance_pct` (highest hourly chance of rain). Written only by a
-refresh; replaced atomically.
+refresh; replaced atomically. Each lake also has `now` (current conditions, same request): `time` (when the values are
+valid, IST), `condition` (WMO code in Open-Meteo's words), `temp_c`, `feels_c`, `humidity_pct`, `rain_mm` (last 15 min),
+`cloud_pct`, `wind_kmh`, `wind_from_deg`, `gust_kmh`. Weather-model values for the grid point, not station readings.
+
+`cyclones.json`: the last GDACS check. `fetched_at` (UTC), `source`, `region` (40–100° E, 5° S–30° N),
+`listed_worldwide`, `storms[]` with GDACS's `event_id`, `episode_id`, `name`, `alert_level`, `active` (GDACS's
+`iscurrent` at fetch time), `from`/`to`/`updated` (GDACS dates, UTC), `countries`, `severity_text` (GDACS's words),
+`point` (GDACS's marked point), `track` (lines of [lon, lat]), `track_problem` (why a track is missing),
+`closest_km` (computed here: nearest track point to the lakes' mean centre, great-circle) and `report_url`.
 
 ## data/state.db: SMS demo tables (B2)
 `demo_contacts` (name, number, added_by, added_at) and `demo_messages` (contact_name, number, kind alert/rain, ref,

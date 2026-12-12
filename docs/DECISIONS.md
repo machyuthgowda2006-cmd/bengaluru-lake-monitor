@@ -122,3 +122,16 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
   typed hidden into `app.manage telegram-setup` and kept in git-ignored `data/telegram.json` (not in the Docker
   image); errors are scrubbed of it and httpx request logging is silenced, since the token is in every URL. Sending
   is manual (analyst), one message per 1.5 s (Telegram FAQ), audited. The SMS demo is unchanged.
+- D53: Weather now comes from the same Open-Meteo request as the rain forecast (`current=`), saved with it, and is
+  called "now" only within 60 minutes of fetching; after that it is "at <time>, saved, not current". It is shown per
+  lake (Rain page table, 3D-map lake panel) rather than at any clicked point: the map is hidden from assistive tech, the
+  lakes are what the app is about, and it keeps the app offline-first (no request per click). No API key, no new
+  dependency; the brief's Leaflet and OpenWeatherMap tiles were not adopted (MapLibre already in use; OWM needs a key
+  that would be visible in tile URLs).
+- D54: Cyclones come from GDACS (UN and European Commission), free and keyless; NOAA's NHC feed was checked and covers
+  only the Atlantic and Pacific. GDACS states no licence or attribution wording; its site says its data is openly
+  accessible and can be integrated into other websites, and its terms say alerts are automatic and not for decisions
+  without confirmation. So: GDACS is credited, its terms are quoted on the page, its alert level and wind text are
+  shown word for word (its wind text is sometimes inconsistent with its storm category, so it is never reinterpreted),
+  IMD's RSMC New Delhi is linked as the official source, and the only number the app adds is the closest distance of
+  the track to the lakes. Checked by an analyst like the forecast; tracks drawn on the map, the list is in the panel.

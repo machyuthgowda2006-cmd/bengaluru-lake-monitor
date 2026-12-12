@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { useApi } from '../../lib/api'
 import { hasRole, send, useAuth } from '../../lib/auth'
-import { forecastStatus, formatDay, mm, pct, type WeatherView } from '../../lib/rain'
+import { celsius, compass, conditionsLabel, forecastStatus, formatDay, kmh, mm, pct, type WeatherView } from '../../lib/rain'
+import { CyclonesSection } from '../CyclonesSection'
 import { Loading } from '../Status'
 
 export function RainPage() {
@@ -18,7 +19,7 @@ export function RainPage() {
     setMessage(null)
     try {
       const v = await send<WeatherView>('POST', '/api/weather/refresh')
-      setMessage({ ok: true, text: v.refreshed ? 'New forecast saved.' : 'The saved forecast is under 10 minutes old, so it was kept.' })
+      setMessage({ ok: true, text: v.refreshed ? 'New forecast and current weather saved.' : 'The saved forecast is under 10 minutes old, so it was kept.' })
       setReload((n) => n + 1)
     } catch (e) {
       setMessage({ ok: false, text: `No new forecast: ${(e as Error).message} The saved one is unchanged.` })
@@ -62,6 +63,8 @@ export function RainPage() {
         data && <p className="panel__note">Analysts can fetch a new forecast.</p>
       )}
       {message && <p className={message.ok ? 'panel__note' : 'form__error'} role={message.ok ? 'status' : 'alert'}>{message.text}</p>}
+
+      {data?.forecast && <WeatherNowTable view={data} />}
 
       {data?.forecast && (
         <>
@@ -125,6 +128,8 @@ export function RainPage() {
         </>
       )}
 
+      <CyclonesSection />
+
       {data && (
         <>
           <h3 className="subhead">Official warnings</h3>
@@ -139,5 +144,53 @@ export function RainPage() {
         </>
       )}
     </section>
+  )
+}
+
+function WeatherNowTable({ view }: { view: WeatherView }) {
+  const lakes = view.forecast!.lakes.filter((l) => l.now)
+  const first = lakes[0]?.now
+  return (
+    <>
+      <h3 className="subhead">Weather now at each lake</h3>
+      {!first ? (
+        <p className="panel__note">This saved forecast has no current weather. Fetch a new forecast to add it.</p>
+      ) : (
+        <>
+          <p className="panel__note">{conditionsLabel(view, first)}.</p>
+          <div className="tablewrap" tabIndex={0} role="region" aria-label="Current weather table">
+            <table className="datatable">
+              <caption className="sr-only">Current weather at each lake</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Lake</th>
+                  <th scope="col">Conditions</th>
+                  <th scope="col">Temperature</th>
+                  <th scope="col">Humidity</th>
+                  <th scope="col">Rain, last 15 min</th>
+                  <th scope="col">Wind</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lakes.map(({ lake_id, name, now: c }) => (
+                  <tr key={lake_id}>
+                    <th scope="row">{name}</th>
+                    <td>{c!.condition ?? '—'}</td>
+                    <td className="data">{celsius(c!.temp_c)} <span className="panel__note">· feels {celsius(c!.feels_c)}</span></td>
+                    <td className="data">{pct(c!.humidity_pct)}</td>
+                    <td className="data">{mm(c!.rain_mm)}</td>
+                    <td className="data">{kmh(c!.wind_kmh)} {compass(c!.wind_from_deg)} <span className="panel__note">· gusts {kmh(c!.gust_kmh)}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="panel__note">
+            Weather-model values for the grid point nearest each lake, updated by Open-Meteo every 15 minutes; not a
+            weather-station reading. Wind is given as the direction it blows from.
+          </p>
+        </>
+      )}
+    </>
   )
 }

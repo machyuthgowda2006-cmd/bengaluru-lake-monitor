@@ -429,3 +429,10 @@ a.btn--primary { color: var(--abyss); }
 /* Telegram alerts page */
 .tgsetup__steps { margin: var(--space-2) 0 0; padding-left: 1.4em; display: grid; gap: var(--space-2); }
 .tgsetup__steps code { overflow-wrap: anywhere; }
+
+/* Weather now and cyclones (Rain page, map panel) */
+.weathernow__when { font-weight: 600; color: var(--ink); }
+.chip--gdacs-red, .chip--gdacs-orange, .chip--gdacs-green { color: var(--ink); }
+.chip--gdacs-red { border-color: #ff6b6b; }      /* same colours as the cyclone tracks on the map */
+.chip--gdacs-orange { border-color: #ffa94d; }
+.chip--gdacs-green { border-color: #8fd694; }

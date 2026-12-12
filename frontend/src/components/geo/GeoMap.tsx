@@ -9,6 +9,7 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson' // types fro
 import { Protocol } from 'pmtiles'
 import { useEffect, useRef, useState } from 'react'
 import type { CityMeta, LakeDetail } from '../../lib/api'
+import { useCyclones, type Storm } from '../../lib/cyclones'
 import { introCamera } from '../../lib/introCamera'
 import { mapCommands, type MapCommand } from '../../lib/mapCommands'
 import { colourClassMap, mapStyle, BASEMAP, UNDER_LABELS } from '../../lib/mapStyle'
@@ -57,6 +58,28 @@ function lakeBounds(lake: LakeDetail): LngLatBoundsLike {
   return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
 }
 
+// GDACS storm tracks and points. Colour is GDACS's own alert level; past storms are thinner and faint.
+const stormsGeoJSON = (storms: Storm[]): FeatureCollection => ({
+  type: 'FeatureCollection',
+  features: storms.flatMap((s): Feature[] => {
+    const properties = { level: s.alert_level ?? '', active: s.active }
+    return [
+      ...s.track.map((line): Feature => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates: line } })),
+      { type: 'Feature', properties, geometry: { type: 'Point', coordinates: s.point } },
+    ]
+  }),
+})
+
+/** Every storm and the study area in view; India's coasts when there is no storm. */
+function stormBounds(storms: Storm[], city: CityMeta): LngLatBoundsLike {
+  const pts = storms.flatMap((s) => [s.point, ...s.track.flat()])
+  if (!pts.length) return [68, 6, 98, 30]
+  const [w, s, e, n] = city.bounds_ll as [number, number, number, number]
+  const lons = [...pts.map((p) => p[0]), w, e]
+  const lats = [...pts.map((p) => p[1]), s, n]
+  return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
+}
+
 const lakesGeoJSON = (lakes: LakeDetail[]): FeatureCollection => ({
   type: 'FeatureCollection',
   features: lakes.map((lk) => ({
@@ -87,6 +110,7 @@ export default function GeoMap(props: Props) {
   const [ready, setReady] = useState(false)
   const latest = useRef(props)
   latest.current = props
+  const stormsRef = useRef<Storm[]>([]) // the saved cyclone list, for the "Show cyclones" command
 
   // Create the map once. During the flight it starts exactly where the 3D camera is.
   useEffect(() => {
@@ -170,6 +194,10 @@ export default function GeoMap(props: Props) {
       const duration = latest.current.reducedMotion ? 0 : 450
       if (cmd === 'zoomIn') map.zoomIn({ duration })
       else if (cmd === 'zoomOut') map.zoomOut({ duration })
+      else if (cmd === 'cyclones')
+        map.fitBounds(stormBounds(stormsRef.current, latest.current.city), {
+          padding: freeArea(), pitch: 0, bearing: 0, duration: latest.current.reducedMotion ? 0 : FLY_MS, essential: false,
+        })
       else fly(latest.current.selected, FLY_MS * 0.6)
     }
     mapCommands.addEventListener('command', on)
@@ -256,6 +284,15 @@ export default function GeoMap(props: Props) {
       setHover(null)
     }
   }, [ready])
+
+  // Cyclones near India (GDACS), from the saved list.
+  const storms = useCyclones()?.saved?.storms
+  useEffect(() => {
+    stormsRef.current = storms ?? [] // read by the "Show cyclones" command
+    const map = mapRef.current
+    if (!ready || !map) return
+    ;(map.getSource('cyclones') as GeoJSONSource).setData(stormsGeoJSON(storms ?? []))
+  }, [ready, storms])
 
   // People's uploaded outlines: dashed and a different colour, so they never pass for verified lakes.
   const uploads = useUploads().data
@@ -349,6 +386,14 @@ function addOverlays(map: MapLibre, props: Props) {
     'line-color': ['case', state('selected'), '#f4b740', state('hover'), '#e6eef7', '#43d3e6'],
     'line-width': ['case', state('selected'), 3, state('hover'), 2.4, 1.6],
   } })
+  const level = ['match', ['get', 'level'], 'Red', '#ff6b6b', 'Orange', '#ffa94d', '#8fd694'] as unknown as string
+  map.addSource('cyclones', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+  map.addLayer({ id: 'cyclone-track', type: 'line', source: 'cyclones', filter: ['==', ['geometry-type'], 'LineString'],
+    paint: { 'line-color': level, 'line-width': ['case', ['get', 'active'], 3, 2], 'line-opacity': ['case', ['get', 'active'], 0.95, 0.6],
+      'line-dasharray': [2, 1.5] } })
+  map.addLayer({ id: 'cyclone-point', type: 'circle', source: 'cyclones', filter: ['==', ['geometry-type'], 'Point'],
+    paint: { 'circle-color': level, 'circle-radius': ['case', ['get', 'active'], 7, 5], 'circle-stroke-color': '#0b1220',
+      'circle-stroke-width': 1.5, 'circle-opacity': ['case', ['get', 'active'], 1, 0.7] } })
   map.addSource('uploads', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   map.addLayer({ id: 'uploads', type: 'line', source: 'uploads',
     paint: { 'line-color': '#e58fd8', 'line-width': 1.8, 'line-dasharray': [2, 1.5] } })

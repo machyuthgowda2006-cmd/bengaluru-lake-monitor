@@ -20,10 +20,19 @@ def offline(tmp_path, monkeypatch):
     monkeypatch.setattr(weather.httpx, "get", no_network)
 
 
-def place(rain, chance=(10, 20, 30), lat=12.9, lon=77.66, units="mm"):
+CURRENT_UNITS = {"time": "iso8601", "interval": "seconds", "temperature_2m": "°C", "relative_humidity_2m": "%",
+                 "apparent_temperature": "°C", "precipitation": "mm", "weather_code": "wmo code", "cloud_cover": "%",
+                 "wind_speed_10m": "km/h", "wind_direction_10m": "°", "wind_gusts_10m": "km/h"}
+CURRENT = {"time": "2026-12-11T11:15", "interval": 900, "temperature_2m": 24.1, "relative_humidity_2m": 71,
+           "apparent_temperature": 25.0, "precipitation": 0.4, "weather_code": 61, "cloud_cover": 90,
+           "wind_speed_10m": 12.3, "wind_direction_10m": 250, "wind_gusts_10m": 30.2}
+
+
+def place(rain, chance=(10, 20, 30), lat=12.9, lon=77.66, units="mm", current=None, current_units=None):
     return {"latitude": lat, "longitude": lon, "daily_units": {"precipitation_sum": units},
             "daily": {"time": ["2026-12-11", "2026-12-12", "2026-12-13"], "precipitation_sum": list(rain),
-                      "precipitation_probability_max": list(chance)}}
+                      "precipitation_probability_max": list(chance)},
+            "current": current or CURRENT, "current_units": current_units or CURRENT_UNITS}
 
 
 def reply(body, status=200):
@@ -137,3 +146,38 @@ def test_a_failed_refresh_keeps_the_saved_forecast(client, users, monkeypatch):
     kept = client.get("/api/weather").json()
     assert kept["forecast"]["fetched_at"] == old["fetched_at"] and not kept["is_current"]
     assert "weather_refresh_failed" in _recent_actions(client)
+
+
+def test_current_conditions_come_in_the_same_request_with_their_valid_time():
+    seen = {}
+
+    def get(url, params, timeout):
+        seen.update(params)
+        return reply(place((1, 2, 3)))()
+    now = weather.fetch(LAKES[:1], get=get, now=T0)["lakes"][0]["now"]
+    assert seen["current"].split(",") == list(weather.CURRENT_VARS)
+    assert now == {"time": "2026-12-11T11:15+05:30", "condition": "Slight rain", "temp_c": 24.1, "feels_c": 25.0,
+                   "humidity_pct": 71, "rain_mm": 0.4, "cloud_pct": 90, "wind_kmh": 12.3, "wind_from_deg": 250,
+                   "gust_kmh": 30.2}
+
+
+def test_unknown_weather_codes_are_named_by_number_not_guessed():
+    now = weather.fetch(LAKES[:1], get=reply(place((1, 2, 3), current={**CURRENT, "weather_code": 42})), now=T0)
+    assert now["lakes"][0]["now"]["condition"] == "Weather code 42"
+
+
+@pytest.mark.parametrize("bad", [{"current": None}, {"current_units": {**CURRENT_UNITS, "wind_speed_10m": "mph"}}])
+def test_missing_or_wrongly_unitised_conditions_are_errors(bad):
+    body = {**place((1, 2, 3)), **bad}
+    if body["current"] is None:
+        del body["current"]
+    with pytest.raises(weather.ForecastError):
+        weather.fetch(LAKES[:1], get=reply(body), now=T0)
+
+
+def test_conditions_are_called_now_only_for_an_hour():
+    f = weather.fetch(LAKES[:1], get=reply(place((1, 2, 3))), now=T0)
+    assert weather.view(f, now=T0 + timedelta(minutes=60))["conditions_are_now"] is True
+    later = weather.view(f, now=T0 + timedelta(minutes=61))
+    assert later["conditions_are_now"] is False and later["is_current"] is True
+    assert weather.view(None)["conditions_are_now"] is False

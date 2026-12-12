@@ -4,6 +4,7 @@ import type { LakeDetail } from '../lib/api'
 import { sendMapCommand } from '../lib/mapCommands'
 import { useSelectedLake } from '../lib/selection'
 import { useUploads } from '../lib/uploads'
+import { WeatherNow } from './WeatherNow'
 
 export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string | null }) {
   const [selected, setSelected] = useSelectedLake()
@@ -23,6 +24,7 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
             {current.mapped_ha.toFixed(1)} ha mapped · open water {current.latest_water_ha?.toFixed(1) ?? 'n/a'} ha in{' '}
             {current.latest_year ?? 'n/a'}
           </p>
+          <WeatherNow lakeId={current.lake_id} />
           <div className="maphead__actions">
             <Link className="btn btn--primary" to={{ pathname: '/lakes', search }}>
               Open in Lake explorer
@@ -47,6 +49,7 @@ export function MapPage({ lakes, error }: { lakes: LakeDetail[]; error: string |
         <button className="btn" onClick={() => sendMapCommand('reset')}>
           {current ? `Re-centre on ${current.name}` : 'Reset view'}
         </button>
+        <button className="btn" onClick={() => sendMapCommand('cyclones')}>Show cyclones</button>
       </div>
       <ul className="lakelist" aria-label="Lakes">
         {sorted.map((lk) => (

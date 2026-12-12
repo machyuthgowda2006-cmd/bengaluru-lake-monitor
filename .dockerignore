@@ -13,6 +13,7 @@ frontend/.e2e
 frontend/test-results
 frontend/playwright-report
 frontend/*.bak-*
+**/*.bak-*
 pipeline
 archive
 .env

@@ -13,7 +13,7 @@ export const PAGES: PageDef[] = [
   { path: '/map', label: '3D map', group: 'Monitor', phase: 'done', summary: 'Fly over the study area and pick a lake.' },
   { path: '/lakes', label: 'Lake explorer', group: 'Monitor', phase: 'done', summary: 'One lake: imagery, classes and history.' },
   { path: '/alerts', label: 'Alerts', group: 'Monitor', phase: 'done', summary: 'Changes that held for two years, with evidence.' },
-  { path: '/rain', label: 'Rain', group: 'Monitor', phase: 'done', summary: 'Rain forecast per lake, with heavy-rain advisories.' },
+  { path: '/rain', label: 'Rain', group: 'Monitor', phase: 'done', summary: 'Rain forecast and weather now per lake, heavy-rain advisories and cyclones near India.' },
   { path: '/telegram', label: 'Telegram alerts', group: 'Monitor', phase: 'done', summary: 'Real alerts to your own Telegram chat, free.' },
   { path: '/sms', label: 'SMS demo', group: 'Monitor', phase: 'done', summary: 'Text-message alerts in demo mode: nothing is sent.' },
   { path: '/satellite', label: 'Satellite images', group: 'Analyse', phase: 'done', summary: 'Every scene used, true colour and classes.' },

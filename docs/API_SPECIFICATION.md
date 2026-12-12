@@ -46,8 +46,14 @@ Changes (POST/PATCH/DELETE) need the header `X-Requested-With: lakes-app` and a 
 ### Rain forecast (add-on B1)
 | Method | Path | Who | What |
 |---|---|---|---|
-| GET | `/api/weather` | anyone | saved forecast (`forecast` or null), `age_minutes`, `is_current` (≤ 3 h old), `advisories` (days ≥ 64.5 mm, IMD heavy and up), `imd_bands`, `official_sources`. Never goes online. |
-| POST | `/api/weather/refresh` | analyst | fetches all lakes from Open-Meteo (one request, 10 s timeout) and saves it; a forecast under 10 min old is kept (`refreshed: false`); 502 with the reason if the fetch fails (saved forecast unchanged). Audited. |
+| GET | `/api/weather` | anyone | saved forecast (`forecast` or null), `age_minutes`, `is_current` (≤ 3 h old), `advisories` (days ≥ 64.5 mm, IMD heavy and up), `imd_bands`, `official_sources`, `conditions_are_now` (≤ 60 min old); each lake has `now` (current conditions, see the data dictionary). Never goes online. |
+| POST | `/api/weather/refresh` | analyst | fetches all lakes from Open-Meteo (one request for forecast and current conditions, 10 s timeout) and saves it; a forecast under 10 min old is kept (`refreshed: false`); 502 with the reason if the fetch fails (saved forecast unchanged). Audited. |
+
+### Cyclones near India (GDACS)
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/cyclones` | anyone | saved GDACS list (`saved` or null), `age_minutes`, `is_current` (≤ 3 h), `terms`, `official_sources`. Never goes online. |
+| POST | `/api/cyclones/refresh` | analyst | fetches GDACS's storm list and the track of each North Indian Ocean storm (at most 8); a list under 10 min old is kept; 502 with the reason if GDACS fails (saved list unchanged). Audited. |
 
 ### SMS Alert Centre, demo mode only (add-on B2)
 Nothing here sends a message or uses the network. Numbers must be `+91 00000 0000N` (fake); anything else is 422.

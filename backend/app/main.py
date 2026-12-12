@@ -6,12 +6,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import API_PREFIX, DB_PATH, DEV_ORIGINS, FRONTEND_DIR, MEDIA_PREFIX, WEB_DATA_DIR
-from .routers import alerts, auth, catalog, lakes, reports, reviews, stats, sms, telegram, traces, uploads, weather
+from .routers import alerts, auth, catalog, cyclones, lakes, reports, reviews, stats, sms, telegram, traces, uploads, weather
 
 app = FastAPI(title="Bengaluru Lake Monitoring API", version="0.2.0")
 app.add_middleware(CORSMiddleware, allow_origins=DEV_ORIGINS, allow_methods=["GET"], allow_headers=["*"])
 
-for r in (lakes.router, alerts.router, stats.router, catalog.router, auth.router, reviews.router, reports.router, uploads.router, traces.router, weather.router, sms.router, telegram.router):
+for r in (lakes.router, alerts.router, stats.router, catalog.router, auth.router, reviews.router, reports.router, uploads.router, traces.router, weather.router, sms.router, telegram.router, cyclones.router):
     app.include_router(r, prefix=API_PREFIX)
 
 

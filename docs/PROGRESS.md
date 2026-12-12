@@ -167,3 +167,11 @@ status, test message, preview then send an alert lead or rain advisory, sent his
 of responses, errors, audit and logs (tested); test servers never read the real settings. Not yet tried against
 real Telegram: needs the owner's bot token. Tests: backend 105, unit 13, browser 145/145 (production build), lint
 0 errors (24 warnings, unchanged).
+
+## Weather now and cyclones (2026-12-11)
+Steps 1 and 2 of the weather and cyclone plan. Weather now: current conditions per lake from the same Open-Meteo
+request as the forecast, on the Rain page and in the 3D map's lake panel, "now" only for 60 minutes. Cyclones: GDACS
+storms in the North Indian Ocean with tracks, on the map ("Show cyclones") and listed on the Rain page with GDACS's
+terms and IMD RSMC's link. Checked live once: 16 lakes' conditions; 3 recent storms (MURASU-26, ARNAB-26, ONE-26),
+none active, closest track about 380 km from the lakes. Saved caches are git-ignored. Not done: rain or cloud map
+tiles (step 3, needs a decision on a key).
