@@ -232,4 +232,10 @@ drew an empty canvas without WebGL; the Alerts badge's spoken name did not conta
 Checked in the browser at 1440 × 900 and 375 × 812: no sideways overflow, film plays with sound and fades into the
 dashboard, Weather opens "Weather now". Tests: browser 172/172 (production build; new tests for Home, More, the
 timeline, the film and the honest LIVE pill), unit 25 (new: frame padding, scale bar, LIVE rule), lint 0 errors (24
-warnings, unchanged). Not done: the backend keeps a 3-day forecast, so the rain chart shows 3 days, not 7.
+warnings, unchanged).
+
+## Rain forecast: 7 days (2026-12-12)
+Owner approved: the backend now asks Open-Meteo for 7 days (FORECAST_DAYS 3 to 7); the Rain page says "next seven
+days" and that later days are less certain; heavy-rain advisories now cover all 7 days. The saved forecast keeps its
+3 days until an analyst fetches a new one. Tests: backend 125/125 (new: the request asks for 7 days); browser 128/128
+for rain, weather, Home, layout and accessibility (production build).

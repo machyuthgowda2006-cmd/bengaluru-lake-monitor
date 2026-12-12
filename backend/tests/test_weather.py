@@ -181,3 +181,14 @@ def test_conditions_are_called_now_only_for_an_hour():
     later = weather.view(f, now=T0 + timedelta(minutes=61))
     assert later["conditions_are_now"] is False and later["is_current"] is True
     assert weather.view(None)["conditions_are_now"] is False
+
+
+def test_asks_for_a_seven_day_forecast():
+    sent = {}
+
+    def get(url, params=None, timeout=None):
+        sent.update(params)
+        return reply(place((1, 2, 3)))()
+
+    weather.fetch(LAKES[:1], get=get, now=T0)
+    assert sent["forecast_days"] == 7

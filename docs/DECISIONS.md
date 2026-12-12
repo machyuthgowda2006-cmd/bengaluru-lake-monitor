@@ -244,3 +244,6 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
     (pink to white), uploaded outlines (pink to light grey, still dashed), GDACS's orange storm level (to the
     warning yellow). Kept on purpose: the land-cover class colours (built-up beige, dry ground orange), because they
     must match the class images and the PDFs; and the rain-radar colour scale, which must match the radar tiles.
+- D62: Rain forecast covers 7 days (owner's request, 2026-12-12), Open-Meteo's default range, free and keyless as
+  before. Days 4 to 7 are less certain; the Rain page says so, and advisories stay "what the forecast shows", never
+  flood predictions. Supersedes the 3-day note in D61.

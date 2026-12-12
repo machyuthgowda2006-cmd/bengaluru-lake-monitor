@@ -46,8 +46,8 @@ export function RainPage() {
       <p className="eyebrow">Rain advisories</p>
       <h2 id="rain-h">Rain forecast for each lake</h2>
       <p className="panel__note">
-        Forecast rainfall at each lake for the next three days, put into the India Meteorological Department's 24-hour
-        terms. A heavy-rain advisory says what the forecast shows. It does not say a lake or street will flood: that
+        Forecast rainfall at each lake for the next seven days, put into the India Meteorological Department's 24-hour
+        terms. Later days are less certain than the first ones. A heavy-rain advisory says what the forecast shows. It does not say a lake or street will flood: that
         depends on drains, inflows and water levels, which this project does not measure.
       </p>
 
@@ -100,7 +100,7 @@ export function RainPage() {
             </ul>
           )}
 
-          <h3 className="subhead">Every lake, next three days</h3>
+          <h3 className="subhead">Every lake, next seven days</h3>
           <div className="tablewrap" tabIndex={0} role="region" aria-label="Rain forecast table">
             <table className="datatable">
               <caption className="sr-only">Forecast rainfall per day and highest chance of rain, for each lake</caption>

@@ -68,7 +68,7 @@ Untouched: backend measurement code, `app.db`, pipeline, models, all other pages
 
 ## 4. Rain advisories (backend + one page)
 - New backend router `routers/weather.py` with new `state.db` tables `weather_cache` and `official_warnings`.
-- Open-Meteo forecast and recent rainfall at each lake's centroid: daily sums and the next 3 days.
+- Open-Meteo forecast and recent rainfall at each lake's centroid: daily sums and the next 7 days (3 until 2026-12-12).
 - Fetched only when someone presses **Refresh weather** (needs internet). The result is cached with the time and
   source, and is shown offline under a **LAST UPDATED** label. Cached weather is never shown as live.
 - Three levels, kept apart:
@@ -132,7 +132,7 @@ B2 SMS demo centre → C full offline run, accessibility and performance check o
 ## B1 result (2026-12-11)
 - New **Rain** page (`/rain`, `components/pages/RainPage.tsx`, `lib/rain.ts`); backend `app/weather.py` and
   `routers/weather.py`; cache `data/derived/weather_forecast.json`. No new dependency (uses `httpx`).
-- Forecast: Open-Meteo `/v1/forecast`, daily `precipitation_sum` and `precipitation_probability_max`, 3 days,
+- Forecast: Open-Meteo `/v1/forecast`, daily `precipitation_sum` and `precipitation_probability_max`, 7 days (3 until 2026-12-12),
   Asia/Kolkata, one request for all 16 lakes. Fetched only when an analyst presses "Fetch new forecast".
 - Every view shows LAST UPDATED; over 3 hours old it reads "Saved forecast, not current". Offline the saved copy is shown.
 - Heavy-rain advisories use IMD's 24-hour bands from heavy up (64.5 / 115.6 / 204.5 mm; IMD SOP 2021). Light and
