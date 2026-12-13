@@ -239,3 +239,12 @@ Owner approved: the backend now asks Open-Meteo for 7 days (FORECAST_DAYS 3 to 7
 days" and that later days are less certain; heavy-rain advisories now cover all 7 days. The saved forecast keeps its
 3 days until an analyst fetches a new one. Tests: backend 125/125 (new: the request asks for 7 days); browser 128/128
 for rain, weather, Home, layout and accessibility (production build).
+
+## Opening film: second clean-up pass (2026-12-13)
+The faint trace left by the first pass over calm water (a blue-grey diamond with darker specks, visible at 3x zoom,
+e.g. at 3.7 s and 5.3 s) is gone. In calm scenes the mark's area is now refilled from its surroundings; in busy scenes
+(land, city, cloud) the overlay is still reversed so real detail stays; the two blend by how busy the surroundings
+are. Grain inside the mark's area on calm frames: +1.2 before, -0.1 now (original with the mark: +11.1). Only the
+80 x 76 px corner box changes; timing and sound are unchanged; the original file in Downloads is untouched. New files:
+intro.mp4 5.0 MB, intro.webm 2.9 MB (was 3.3 MB, same measured quality), poster.jpg. Browser tests for the intro, the
+no-WebGL fallback, controls and motion: 25/25 (production build).
