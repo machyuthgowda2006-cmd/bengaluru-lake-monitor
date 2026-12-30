@@ -1,8 +1,8 @@
 // Dashboard header: title, the honest LIVE / OFFLINE status, alerts to check, and the profile menu
 // (account, Reduce motion, Replay intro).
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Bell, CircleUserRound, LogIn, Play } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Bell, CircleUserRound, Play } from 'lucide-react'
 import { useApi } from '../lib/api'
 import { useAlertsToCheck } from '../lib/alertCount'
 import { useAuth } from '../lib/auth'
@@ -72,8 +72,7 @@ export function TopBar({ reducedMotion, onReducedMotion, onReplayIntro }: Props)
 
   const out = async () => {
     try {
-      await signOut()
-      setNotice('Signed out')
+      await signOut() // the login page takes over
     } catch (e) {
       setNotice(`Could not sign out: ${(e as Error).message}`)
     }
@@ -108,18 +107,13 @@ export function TopBar({ reducedMotion, onReducedMotion, onReplayIntro }: Props)
             <span className="sr-only">Profile and settings</span>
           </button>
           <div id="profile-menu" className={`profile__menu ${open ? 'is-open' : ''}`} hidden={!open}>
-            {user ? (
+            {user && (
               <>
                 <p className="account__who">
                   <span className="data">{user.username}</span> <span className="chip">{user.role}</span>
                 </p>
                 <button className="btn btn--quiet" onClick={out}>Sign out</button>
               </>
-            ) : (
-              <NavLink to={{ pathname: '/signin', search }} className="btn btn--quiet profile__signin" onClick={() => setOpen(false)}>
-                <LogIn size={16} strokeWidth={1.75} aria-hidden="true" />
-                Sign in
-              </NavLink>
             )}
             <button className="switch" role="switch" aria-checked={reducedMotion} onClick={() => onReducedMotion(!reducedMotion)}>
               <span className="switch__track" aria-hidden="true">

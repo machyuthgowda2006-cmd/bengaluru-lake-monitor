@@ -1,7 +1,6 @@
 // The review of one alert: everyone sees the verdict; analysts and admins can record or change it.
 // A review is a person's judgement with a note; it never changes the satellite figures.
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import type { Alert } from '../lib/api'
 import { hasRole, send, useAuth } from '../lib/auth'
 import { STATUS_LABEL } from '../lib/labels'
@@ -17,7 +16,6 @@ const CHOICES: { value: Status; label: string }[] = [
 
 export function AlertReview({ alert, onSaved }: { alert: Alert; onSaved: () => void }) {
   const { user } = useAuth()
-  const { pathname, search } = useLocation()
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<Status>(alert.status === 'NEEDS_HUMAN_CHECK' ? 'CONFIRMED' : 'NEEDS_HUMAN_CHECK')
   const [note, setNote] = useState('')
@@ -100,13 +98,7 @@ export function AlertReview({ alert, onSaved }: { alert: Alert; onSaved: () => v
             </div>
           </form>
         )
-      ) : (
-        !user && (
-          <p className="panel__note">
-            <Link to="/signin" state={{ from: pathname + search }}>Sign in</Link> as an analyst to review alerts.
-          </p>
-        )
-      )}
+      ) : null}
     </div>
   )
 }

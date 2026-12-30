@@ -9,7 +9,7 @@ async function signInAsAdmin(page: Page) {
   expect(r.ok()).toBe(true)
 }
 
-test('visitors cannot send', async ({ page }) => {
+test('viewers cannot send', async ({ page }) => {
   await open(page, '/telegram')
   await expect(page.getByText('Sign in as an analyst or admin to send Telegram alerts.')).toBeVisible()
   await expect(page.getByRole('button', { name: /Send/ })).toHaveCount(0)

@@ -1,7 +1,6 @@
 // Admin & settings: uploaded lake outlines (everyone sees them, analysts add them), then, for admins,
 // who has which role and the audit log of sign-ins and changes.
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import { useApi } from '../../lib/api'
 import { send, useAuth, type Role, type User } from '../../lib/auth'
 import { Loading } from '../Status'
@@ -24,7 +23,6 @@ const ACTION_LABEL: Record<string, string> = {
 
 export function AdminPage() {
   const { user, checked } = useAuth()
-  const { pathname } = useLocation()
   const [refresh, setRefresh] = useState(0)
   const isAdmin = user?.role === 'admin'
   const users = useApi<User[]>(isAdmin ? `/api/users?r=${refresh}` : null)
@@ -40,9 +38,8 @@ export function AdminPage() {
         <UploadsSection />
         <h3 className="subhead">Accounts and audit log</h3>
         <p className="panel__note">
-          Admins only. {user ? `You are signed in as ${user.username} (${user.role}).` : 'You are not signed in.'}
+          Admins only.{user && ` You are signed in as ${user.username} (${user.role}).`}
         </p>
-        {!user && <Link className="btn btn--primary" to="/signin" state={{ from: pathname }}>Sign in</Link>}
       </section>
     )
   }

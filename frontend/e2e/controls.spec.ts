@@ -21,10 +21,9 @@ test('every sidebar link opens its page and keeps the selected lake', async ({ p
   await expect(page).toHaveURL(/\/rain\?lake=bellandur#weather$/)
   await expect(nav.locator('[aria-current="page"]')).toHaveText('Weather')
   await expect(page.locator('#weather')).toBeInViewport()
-  // Sign in sits in the header's profile menu
+  // the account sits in the header's profile menu
   await openProfile(page)
-  await page.locator('#profile-menu').getByRole('link', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(/\/signin\?lake=bellandur/)
+  await expect(page.locator('#profile-menu').getByRole('button', { name: 'Sign out' })).toBeVisible()
 })
 
 test('button radio groups: one Tab stop, arrow keys select', async ({ page }) => {
@@ -155,7 +154,7 @@ test('"View larger" closes on a backdrop click and on the Close button', async (
 
 test('intro: plays for a first visit, Skip ends it and lands on the dashboard', async ({ page }) => {
   await page.goto('/overview')
-  const skip = page.getByRole('button', { name: 'Skip to dashboard' })
+  const skip = page.getByRole('button', { name: 'Skip intro' })
   await expect(skip).toBeVisible({ timeout: 45_000 })
   await skip.click()
   await expect(skip).toBeHidden()

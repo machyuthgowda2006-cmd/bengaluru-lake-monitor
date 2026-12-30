@@ -752,7 +752,6 @@ body { background: radial-gradient(120% 90% at 70% 0%, #0b1d36 0%, var(--abyss) 
   animation: menu-in 0.22s var(--ease-out); }
 .profile__menu[hidden] { display: none; }
 .profile__menu .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.profile__signin { text-decoration: none; }
 .profile .account__notice { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; white-space: nowrap; font-size: var(--step--1); }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 

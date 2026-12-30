@@ -17,6 +17,15 @@ def test_login_sets_httponly_strict_cookie_and_me_works(client, users):
     assert "secure" not in header  # offline demo on http://localhost: a Secure cookie would never be sent back
 
 
+def test_remember_decides_whether_the_cookie_outlives_the_browser(client, users):
+    body = {"username": "test-viewer", "password": users["viewer"]}
+    kept = client.post("/api/auth/login", json=body | {"remember": True}, headers=HDR)
+    assert "max-age=28800" in kept.headers["set-cookie"].lower()  # 8 hours
+    short = client.post("/api/auth/login", json=body | {"remember": False}, headers=HDR)
+    cookie = short.headers["set-cookie"].lower()
+    assert "max-age" not in cookie and "expires" not in cookie
+
+
 def test_cookie_is_secure_when_hosted_over_https(client, users, monkeypatch):
     from app import config
     monkeypatch.setattr(config, "SECURE_COOKIE", True)

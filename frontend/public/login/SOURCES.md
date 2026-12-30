@@ -1,0 +1,1 @@
+- satellite.webp: from the owner's login design (orbital-sign-in zip, real_satellite_daylight_1797829066992.jpg), re-saved as WebP (932 KB to 179 KB). Its origin and licence are not stated in the zip, so the page labels it an illustration.

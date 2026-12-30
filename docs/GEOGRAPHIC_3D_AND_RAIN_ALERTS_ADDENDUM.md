@@ -14,7 +14,7 @@ database `app.db`, or any completed page.
 | `three/cameraPath.ts` | Intro poses (lat, lon, altitude, tilt) interpolated in log altitude. |
 | `three/CityMap.tsx` | **The flat plate**: the study-area satellite/class image on one plane, lake outlines, uploads, picking. |
 | `three/lakeGeometry.ts` | UTM ↔ plane maths, picking. |
-| `components/IntroOverlay.tsx` | Intro captions and the "Skip to dashboard" button. |
+| `components/IntroOverlay.tsx` | Intro captions and the "Skip intro" button. |
 | `components/MapPage.tsx` | Lake list + Zoom in / Zoom out / Re-centre buttons (send `mapCommands`). |
 
 Offline assets today: the two Earth textures, fonts, the exported lake/city images. No country or state

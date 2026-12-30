@@ -3,7 +3,7 @@
 // Starts its own API (:8010) and Vite (:5174), so it never talks to whatever runs on the dev ports.
 // E2E_PROD=1 tests the production build instead (run `npm run build` first): the API on :8010 serves it.
 import { defineConfig } from '@playwright/test'
-import { E2E_STATE_DB } from './e2e/accounts'
+import { E2E_STATE_DB, VIEWER_STATE } from './e2e/accounts'
 
 const prod = !!process.env.E2E_PROD
 
@@ -34,6 +34,7 @@ export default defineConfig({
   use: {
     baseURL: prod ? 'http://localhost:8010' : 'http://localhost:5174',
     channel: 'msedge',
+    storageState: VIEWER_STATE, // login.spec.ts and accounts.spec.ts start signed out instead
     // software WebGL, so the 3D scene also runs headless
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },

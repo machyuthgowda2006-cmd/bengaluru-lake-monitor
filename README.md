@@ -70,6 +70,7 @@ Demo (one address, production build served by FastAPI): `powershell -ExecutionPo
 (`-Port 8011` if 8000 is busy, `-Rebuild` after frontend changes). Presentation checklist (GPU setting, warm-up):
 `docs/GEOGRAPHIC_3D_AND_RAIN_ALERTS_ADDENDUM.md`, "Presentation-day checklist".
 
+The film is followed by the login page; choose Create account there for a viewer account (works offline).
 First admin account (asks for the password, nothing is stored in files):
 ```powershell
 cd backend; ..\.venv\Scripts\python.exe -m app.manage create-user <your-name> --role admin

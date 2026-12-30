@@ -22,6 +22,7 @@ USERNAME = Field(min_length=3, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
 class Credentials(BaseModel):
     username: str = Field(min_length=1, max_length=40)
     password: str = Field(min_length=1, max_length=200)
+    remember: bool = True  # False: the browser drops the cookie when it closes
 
 
 class Registration(BaseModel):
@@ -34,9 +35,9 @@ class UserUpdate(BaseModel):
     active: bool | None = None
 
 
-def _set_cookie(response: Response, token: str) -> None:
+def _set_cookie(response: Response, token: str, remember: bool) -> None:
     # Secure only when hosted over HTTPS (LAKES_SECURE_COOKIE=1); the offline demo is http://localhost.
-    response.set_cookie(SESSION_COOKIE, token, max_age=SESSION_HOURS * 3600, httponly=True,
+    response.set_cookie(SESSION_COOKIE, token, max_age=SESSION_HOURS * 3600 if remember else None, httponly=True,
                         samesite="strict", secure=config.SECURE_COOKIE, path="/")
 
 
@@ -53,7 +54,7 @@ def login(body: Credentials, response: Response, con: sqlite3.Connection = Depen
         con.commit()  # keep the audit entry: the error response would otherwise roll it back
         raise HTTPException(401, "Wrong username or password.")
     clear_failures(body.username)
-    _set_cookie(response, new_session(con, user["user_id"]))
+    _set_cookie(response, new_session(con, user["user_id"]), body.remember)
     audit(con, "login", user)
     return public_user(user)
 

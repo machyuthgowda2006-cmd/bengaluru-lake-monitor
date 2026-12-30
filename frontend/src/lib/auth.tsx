@@ -40,8 +40,9 @@ export async function send<T>(method: 'POST' | 'PATCH' | 'DELETE', path: string,
 interface AuthState {
   user: User | null
   checked: boolean
-  signIn: (username: string, password: string) => Promise<User>
-  signUp: (username: string, password: string) => Promise<User>
+  /** `remember`: stay signed in for the session's 8 hours; otherwise only until the browser closes. */
+  signIn: (username: string, password: string, remember: boolean) => Promise<User>
+  signUp: (username: string, password: string, remember: boolean) => Promise<User>
   signOut: () => Promise<void>
 }
 
@@ -58,14 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setChecked(true))
   }, [])
 
-  const signIn = useCallback(async (username: string, password: string) => {
-    const u = await send<User>('POST', '/api/auth/login', { username, password })
+  const signIn = useCallback(async (username: string, password: string, remember: boolean) => {
+    const u = await send<User>('POST', '/api/auth/login', { username, password, remember })
     setUser(u)
     return u
   }, [])
-  const signUp = useCallback(async (username: string, password: string) => {
+  const signUp = useCallback(async (username: string, password: string, remember: boolean) => {
     await send<User>('POST', '/api/auth/register', { username, password })
-    return signIn(username, password)
+    return signIn(username, password, remember)
   }, [signIn])
   const signOut = useCallback(async () => {
     await send('POST', '/api/auth/logout')

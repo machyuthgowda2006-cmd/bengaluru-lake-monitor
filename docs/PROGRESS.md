@@ -248,3 +248,10 @@ are. Grain inside the mark's area on calm frames: +1.2 before, -0.1 now (origina
 80 x 76 px corner box changes; timing and sound are unchanged; the original file in Downloads is untouched. New files:
 intro.mp4 5.0 MB, intro.webm 2.9 MB (was 3.3 MB, same measured quality), poster.jpg. Browser tests for the intro, the
 no-WebGL fallback, controls and motion: 25/25 (production build).
+
+## Login page between the film and the dashboard (2026-12-21)
+The owner's login design is built in (D63): film, login page, dashboard, on the app's real accounts. "Skip to dashboard"
+is now "Skip intro". New: `SignInPage.tsx` rewritten, `SatellitePhoto.tsx`, `lib/loginForm.ts`, `login.css`,
+`e2e/login.spec.ts`; "Keep me signed in" on the login API. Tests: unit 27/27; backend 126/126;
+browser (production build) 179 of 191 in a full run with 4 browsers at once, and the
+other 12 (nearly all timeouts) passed when rerun with 2. Weather fetched again from the command line the same day.

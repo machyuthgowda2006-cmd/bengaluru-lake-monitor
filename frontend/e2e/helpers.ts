@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 
 export const ROUTES = ['/home', '/overview', '/map', '/lakes', '/alerts', '/rain', '/telegram', '/sms', '/satellite', '/change', '/cover', '/timelapse', '/sources']
-// Pages outside the main loop above (accounts, downloads, tracing), checked offline and with axe as a visitor.
-export const OTHER_ROUTES = ['/reports', '/admin', '/trace', '/signin']
+// Pages outside the main loop above (accounts, downloads, tracing), checked offline and with axe as a viewer.
+export const OTHER_ROUTES = ['/reports', '/admin', '/trace'] // the login page has its own tests (login.spec.ts)
 export const WIDTHS = [
   { name: 'phone', width: 320, height: 720 },
   { name: 'tablet', width: 768, height: 1024 },
@@ -20,6 +20,29 @@ export async function openProfile(page: Page) {
   const btn = page.getByRole('button', { name: 'Profile and settings' })
   if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click()
   await expect(page.locator('#profile-menu')).toBeVisible()
+}
+
+/** Open an address signed out, with the intro already seen: the login page shows. */
+export async function openLogin(page: Page, address = '/') {
+  await page.addInitScript(() => sessionStorage.setItem('introSeen', '1'))
+  await page.goto(address)
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
+}
+
+/** Fill in the login page and submit it. */
+export async function submitLogin(page: Page, username: string, password: string) {
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+}
+
+/** Create an account on the open login page; it signs in at once. */
+export async function createAccount(page: Page, username: string, password: string) {
+  await page.getByRole('radio', { name: 'Create account' }).click()
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
+  await page.getByRole('button', { name: 'Create account' }).click()
 }
 
 /** Show the eight pages under More in the sidebar if they are folded away. */

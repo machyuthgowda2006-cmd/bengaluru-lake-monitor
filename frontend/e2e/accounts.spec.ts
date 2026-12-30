@@ -1,14 +1,9 @@
 // Sign up, sign in, sign out, roles and the admin page, through the real UI.
 import { expect, test, type Page } from '@playwright/test'
-import { E2E_ADMIN } from './accounts'
-import { open, openProfile } from './helpers'
+import { E2E_ADMIN, SIGNED_OUT, VIEWER_STATE } from './accounts'
+import { createAccount, open, openLogin, openProfile, submitLogin } from './helpers'
 
-async function submitSignIn(page: Page, username: string, password: string) {
-  await open(page, '/signin')
-  await page.getByLabel('Username').fill(username)
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('button', { name: 'Sign in', exact: true }).last().click()
-}
+test.use({ storageState: SIGNED_OUT })
 
 /** The sidebar's Alerts badge shows the database's count of alerts still to check (hidden at zero). */
 async function expectBadgeMatchesApi(page: Page) {
@@ -19,7 +14,8 @@ async function expectBadgeMatchesApi(page: Page) {
 }
 
 async function signIn(page: Page, username: string, password: string) {
-  await submitSignIn(page, username, password)
+  await openLogin(page, '/overview')
+  await submitLogin(page, username, password)
   // wait for the session: the profile menu shows the user and a Sign out button once the login has completed
   await expect(page).toHaveURL(/\/overview/)
   await openProfile(page)
@@ -28,34 +24,35 @@ async function signIn(page: Page, username: string, password: string) {
 
 test('create an account, then sign out and back in', async ({ page }) => {
   const name = `viewer${Date.now()}`
-  await open(page, '/signin')
-  await page.getByRole('radio', { name: 'Create account' }).click()
-  await page.getByLabel('Username').fill(name)
-  await page.getByLabel('Password').fill('viewer-password-1')
-  await page.getByRole('button', { name: 'Create account' }).last().click()
+  await openLogin(page)
+  await createAccount(page, name, 'viewer-password-1')
   const menu = page.locator('#profile-menu')
   await openProfile(page)
   await expect(menu).toContainText(name)
   await expect(menu).toContainText('viewer')
   await menu.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.locator('.profile .account__notice')).toHaveText('Signed out')
-  await expect(menu.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
+  await expect(page.locator('.topbar, .rail, .stage')).toHaveCount(0) // nothing of the dashboard stays
   await signIn(page, name, 'viewer-password-1')
   await expect(menu).toContainText(name)
 })
 
 test('wrong password shows an error and keeps you signed out', async ({ page }) => {
-  await submitSignIn(page, E2E_ADMIN.username, 'not-the-password')
+  await openLogin(page)
+  await submitLogin(page, E2E_ADMIN.username, 'not-the-password')
   await expect(page.getByRole('alert')).toHaveText('Wrong username or password.')
-  await openProfile(page)
-  await expect(page.locator('#profile-menu').getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect(page.locator('.topbar, .stage')).toHaveCount(0)
+  expect((await (await page.request.get('/api/auth/session')).json()).user).toBeNull()
 })
 
-test('admin page: closed to visitors, open to admins with accounts and audit log', async ({ page }) => {
-  await open(page, '/admin')
-  await expect(page.getByRole('heading', { name: 'Accounts and audit log' })).toBeVisible()
-  await expect(page.getByText(/Admins only\. You are not signed in/)).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Accounts table' })).toHaveCount(0)
+test('admin page: closed to viewers, open to admins with accounts and audit log', async ({ page, browser }) => {
+  const viewerContext = await browser.newContext({ storageState: VIEWER_STATE })
+  const viewer = await viewerContext.newPage()
+  await open(viewer, '/admin')
+  await expect(viewer.getByRole('heading', { name: 'Accounts and audit log' })).toBeVisible()
+  await expect(viewer.getByText('Admins only. You are signed in as e2e-viewer (viewer).')).toBeVisible()
+  await expect(viewer.getByRole('region', { name: 'Accounts table' })).toHaveCount(0)
+  await viewerContext.close()
   await signIn(page, E2E_ADMIN.username, E2E_ADMIN.password)
   await page.getByRole('navigation', { name: 'Dashboard pages' }).locator('a[href^="/admin"]').click()
   await expect(page.getByRole('heading', { name: 'Accounts' })).toBeVisible()
@@ -68,13 +65,10 @@ test('an analyst reviews an alert; everyone then sees the verdict', async ({ pag
   test.slow() // three browser sessions, each loading the 3D scene in software WebGL
   // the admin makes a fresh account an analyst through the Admin page
   const name = `analyst${Date.now()}`
-  const other = await browser.newContext()
+  const other = await browser.newContext({ storageState: SIGNED_OUT })
   const p2 = await other.newPage()
-  await open(p2, '/signin')
-  await p2.getByRole('radio', { name: 'Create account' }).click()
-  await p2.getByLabel('Username').fill(name)
-  await p2.getByLabel('Password').fill('analyst-password-1')
-  await p2.getByRole('button', { name: 'Create account' }).last().click()
+  await openLogin(p2)
+  await createAccount(p2, name, 'analyst-password-1')
   await openProfile(p2)
   await expect(p2.locator('#profile-menu')).toContainText(name)
 
@@ -95,11 +89,11 @@ test('an analyst reviews an alert; everyone then sees the verdict', async ({ pag
   await expect(item.getByRole('button', { name: 'Change review' })).toBeFocused()
   await expectBadgeMatchesApi(p2) // the badge follows the review without a reload
 
-  // a visitor sees it too, and it is in the audit log
-  const visitorContext = await browser.newContext()
-  const visitor = await visitorContext.newPage()
-  await open(visitor, '/alerts')
-  await expect(visitor.locator('.alertlist')).toContainText('Checked: desilting works (e2e test)')
+  // a viewer sees it too, and it is in the audit log
+  const viewerContext = await browser.newContext({ storageState: VIEWER_STATE })
+  const viewer = await viewerContext.newPage()
+  await open(viewer, '/alerts')
+  await expect(viewer.locator('.alertlist')).toContainText('Checked: desilting works (e2e test)')
   await page.reload()
   // three sessions render the 3D scene in software at once here, so the reload can take a while
   await expect(page.getByRole('heading', { name: 'Accounts' })).toBeVisible({ timeout: 45_000 })
@@ -112,10 +106,12 @@ test('an analyst reviews an alert; everyone then sees the verdict', async ({ pag
   await expect(item).toContainText('Needs a ground check')
   await expectBadgeMatchesApi(p2)
   await other.close()
-  await visitorContext.close()
+  await viewerContext.close()
 })
 
-test('reports: every download returns the right kind of file', async ({ page }) => {
+test('reports: every download returns the right kind of file', async ({ browser }) => {
+  const context = await browser.newContext({ storageState: VIEWER_STATE })
+  const page = await context.newPage()
   await open(page, '/reports')
   const files: [RegExp, string][] = [
     [/City summary/, 'bengaluru_lakes_city_report.pdf'],
@@ -129,6 +125,7 @@ test('reports: every download returns the right kind of file', async ({ page }) 
     expect(download.suggestedFilename()).toBe(file)
     expect(await download.failure()).toBeNull()
   }
+  await context.close()
 })
 
 test('admin uploads an outline; it is listed, flagged on the map page, and can be deleted', async ({ page }) => {

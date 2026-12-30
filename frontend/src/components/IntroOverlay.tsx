@@ -26,7 +26,7 @@ export function IntroOverlay({ progress, onSkip }: Props) {
         <p>{current.text}</p>
       </div>
       <button className="intro__skip" onClick={onSkip}>
-        Skip to dashboard
+        Skip intro
       </button>
       <div className="intro__progress" aria-hidden="true">
         <span style={{ transform: `scaleX(${progress})` }} />

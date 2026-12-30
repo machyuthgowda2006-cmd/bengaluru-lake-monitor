@@ -18,7 +18,7 @@ test('without WebGL the app falls back to the static satellite image', async ({ 
   page.on('request', (r) => /bengaluru\.pmtiles|maplibre-gl-worker/.test(r.url()) && mapFiles.push(r.url()))
 
   await page.goto('/map?lake=bellandur') // first visit: the film plays (it needs no WebGL); skip it
-  await page.getByRole('button', { name: 'Skip to dashboard' }).click()
+  await page.getByRole('button', { name: 'Skip intro' }).click()
   const fallback = page.locator('img.fallback-map')
   await expect(fallback).toBeVisible()
   await expect(fallback).toHaveAttribute('alt', /Sentinel-2 true-colour image of the Bengaluru study area/)

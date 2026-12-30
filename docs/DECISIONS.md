@@ -247,3 +247,11 @@ D9 (2026-12-11): Presentation in 1–2 weeks. Scope ordered into milestones A/B/
 - D62: Rain forecast covers 7 days (owner's request, 2026-12-12), Open-Meteo's default range, free and keyless as
   before. Days 4 to 7 are less certain; the Rain page says so, and advisories stay "what the forecast shows", never
   flood predictions. Supersedes the 3-day note in D61.
+- D63: The app opens as film, login page, dashboard (owner's request, 2026-12-21, with the owner's "Orbital sign in"
+  design). Everyone now signs in before the dashboard; the address is kept, so deep links open after signing in. The
+  gate is in the web app only: the read-only data API still answers without an account, as before, and every change
+  still needs the right role on the server. The design's sign-in was a mock (any address was accepted after a timer),
+  so it is wired to the real accounts (D26): username and password. Left out because nothing stands behind them:
+  Google and Passkey buttons, reset emails. "Keep me signed in" is real: on = the 8-hour session cookie, off = the
+  cookie ends with the browser. The design's light palettes stay on the login page only (`login.css`, scoped); the
+  dashboard keeps D61. Tailwind was ported to plain CSS; Outfit and DM Sans are bundled (@fontsource) to work offline.

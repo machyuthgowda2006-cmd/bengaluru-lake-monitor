@@ -1,7 +1,6 @@
 // Ground truth: a person traces open water on one lake image (true colour only; the models' results are
 // hidden so they cannot sway the tracing). Rules and U-Net are then scored against all traces.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import { getJSON, useApi, type LakeDetail, type SceneImage } from '../../lib/api'
 import { hasRole, send, useAuth } from '../../lib/auth'
 import { onRadioGroupKeyDown, radioTabIndex } from '../../lib/radioGroup'
@@ -35,7 +34,6 @@ const pct = (v: number | null | undefined) => (v == null ? '–' : `${(v * 100).
 
 export function TracePage({ lakes }: { lakes: LakeDetail[] }) {
   const { user } = useAuth()
-  const { pathname } = useLocation()
   const canTrace = hasRole(user, 'analyst')
   const [selected, setSelected] = useSelectedLake()
   const sorted = [...lakes].sort((a, b) => a.name.localeCompare(b.name))
@@ -86,9 +84,7 @@ export function TracePage({ lakes }: { lakes: LakeDetail[] }) {
           saved={tracedHere.has(image.date)} canTrace={canTrace} onSaved={() => setVersion((n) => n + 1)} />
       )}
       {!canTrace && (
-        <p className="panel__note">
-          {user ? 'Analysts and admins can save traces.' : <><Link to="/signin" state={{ from: pathname }}>Sign in</Link> as an analyst to save traces.</>}
-        </p>
+        <p className="panel__note">Analysts and admins can save traces.</p>
       )}
 
       <h3 className="subhead">Accuracy against your traces (open water)</h3>

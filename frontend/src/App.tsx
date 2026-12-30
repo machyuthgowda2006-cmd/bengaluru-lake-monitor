@@ -26,6 +26,7 @@ import { HomePage } from './components/pages/HomePage'
 import { Loading } from './components/Status'
 import { YearBar } from './components/YearBar'
 import { useApi, type CityMeta, type LakeDetail } from './lib/api'
+import { useAuth } from './lib/auth'
 import { useMapFrame } from './lib/mapCommands'
 import { useMapSlot } from './lib/mapFrame'
 import { useMotionPreference } from './lib/motion'
@@ -45,6 +46,8 @@ const Loader = lazy(() => import('./components/Loader').then((m) => ({ default: 
 
 
 export default function App() {
+  // Film, then the login page, then the dashboard. The address is kept, so a deep link opens after signing in.
+  const { user, checked } = useAuth()
   const { reduced: reducedMotion, setReduced } = useMotionPreference()
   const [webgl] = useState(hasWebGL)
   const appRef = useRef<HTMLDivElement>(null)
@@ -53,7 +56,7 @@ export default function App() {
   const [progress, setProgress] = useState(0)
   // The opening film; the 3D globe flight plays instead if the film cannot (missing file, no decoder).
   const [film, setFilm] = useState<'video' | 'globe'>('video')
-  /** true for the short fade from the film to the dashboard */
+  /** true for the short fade from the film to the login page or dashboard */
   const [leaving, setLeaving] = useState(false)
   const city = useApi<CityMeta>('/api/city')
   const lakes = useApi<LakeDetail[]>('/api/lakes/details')
@@ -116,7 +119,7 @@ export default function App() {
   if (stage === 'intro' && reducedMotion && film === 'video') setStage('explore')
 
   const showIntro = stage === 'intro' && (film === 'video' ? !reducedMotion : webgl)
-  const showStreetMap = webgl && !mapFailed && (!showIntro || progress >= MAP_MOUNT_AT)
+  const showStreetMap = !!user && webgl && !mapFailed && (!showIntro || progress >= MAP_MOUNT_AT)
   const staticMap = city.data && (
     <img
       className="fallback-map"
@@ -128,7 +131,7 @@ export default function App() {
   // The map shows through the frame on screen (Home's, or the shared one behind the other pages).
   const slot = useMapSlot()
   const frame = useMapFrame()
-  const framed = !showIntro && !!frame
+  const framed = !!user && !showIntro && !!frame
   const frameVars = frame
     ? ({ '--fl': `${frame.left}px`, '--ft': `${frame.top}px`, '--fr': `${window.innerWidth - frame.right}px`,
         '--fb': `${window.innerHeight - frame.bottom}px` } as CSSProperties)
@@ -168,11 +171,9 @@ export default function App() {
           </Suspense>
         </SceneBoundary>
       )}
-      {!showIntro && (!webgl || mapFailed) && staticMap}
+      {user && !showIntro && (!webgl || mapFailed) && staticMap}
 
-      <a className="skiplink" href="#main">
-        Skip to page content
-      </a>
+      {user && <a className="skiplink" href="#main">Skip to page content</a>}
       {showIntro && film === 'globe' && (
         // counts the globe's textures; the street map's files are local and need no loading screen
         <Suspense fallback={null}>
@@ -181,6 +182,8 @@ export default function App() {
       )}
       {showIntro && <IntroOverlay progress={progress} onSkip={finishIntro} />}
 
+      {!user && checked && (!showIntro || leaving) && <SignInPage />}
+      {user && <>
       <Sidebar />
       <TopBar reducedMotion={reducedMotion} onReducedMotion={setReduced} onReplayIntro={!reducedMotion && !showIntro ? replayIntro : undefined} />
       <main className={`stage ${isHome ? 'stage--home' : ''}`} id="main" tabIndex={-1}>
@@ -216,7 +219,6 @@ export default function App() {
             ))}
           />
           <Route path="/sources" element={<SourcesPage />} />
-          <Route path="/signin" element={<SignInPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/reports" element={<ReportsPage lakes={lakes.data ?? []} />} />
           <Route path="/trace" element={<TracePage lakes={lakes.data ?? []} />} />
@@ -246,6 +248,7 @@ export default function App() {
           </small>
         )}
       </div>
+      </>}
     </div>
   )
 }
